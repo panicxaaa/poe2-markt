@@ -10,7 +10,7 @@
 
   const EN = {
     // Reiter-Leiste & Kopf
-    "Markt": "Market", "Empfehlungen": "Recommendations", "Item-Finder": "Item Finder", "Marktanalyse": "Market Analysis",
+    "Markt": "Market", "Normale (seltene) Bögen, Rüstungen usw. haben keine festen Marktpreise, weil jedes Rare andere Werte hat. Welche Rares in der Meta getragen werden und was sie kosten, findest du im Reiter": "Normal (rare) bows, armour etc. have no fixed market prices because every rare rolls differently. Which rares the meta uses and what they cost is in the tab", "Empfehlungen": "Recommendations", "Item-Finder": "Item Finder", "Marktanalyse": "Market Analysis",
     "↻ Aktualisieren": "↻ Refresh", "Liga:": "League:", "· Stand:": "· Updated:", "Stand": "Updated",
     "(vor {0} Min)": "({0} min ago)", "seit": "since", "24 Std": "24 h", "Beginn der Aufzeichnung": "start of tracking",
     "Einige Kategorien konnten beim letzten Abruf nicht geladen werden:": "Some categories could not be loaded in the last update:",
@@ -51,7 +51,10 @@
       "These signals are recalculated every hour from the market data using fixed rules: trend, trading volume and overheating. They complement my recommendations above but know nothing about the meta or builds.",
     // Item-Finder
     "Item-Finder – Preis-Leistung": "Item Finder – Best Value", "Liga": "League",
-    "FINDER_INTRO": "Choose the item type and the stats you need, and set how important each stat is to you (0–10). The finder opens the official trade site pre-filtered so the items with the <b>most points for your budget</b> come first.",
+    "💪 Stärkste Items im Budget": "💪 Strongest items within budget",
+    "GUIDE_BEST": "<b>Opened on the trade site:</b> all items that reach at least <b>{0} points</b> (your minimum quality) – <b>cheapest first</b>. The first entries are your best value for money. Too few results? Set minimum quality to “Loose”. Too weak? Set it to “Strict”.",
+    "GUIDE_STRONG": "<b>Opened on the trade site:</b> all items within your budget. <b>Important:</b> the trade site always sorts by price at first – click once on the line <b>“Sum: …”</b> on any item. Then the items with the <b>most points</b> are on top and you can see what the extra points cost.",
+    "FINDER_INTRO": "Choose the item type and the stats you need, and set how important each stat is to you (0–10). <b>“Find best value”</b> opens the official trade site with every item that reaches your minimum quality, cheapest first. <b>“Strongest items within budget”</b> shows the best items you can afford.",
     "Item-Art": "Item type", "Budget (Divine)": "Budget (Divine)", "Vorlage": "Template", "Mindestqualität": "Minimum quality",
     "Alle Items": "All items", "Locker": "Loose", "Normal": "Normal", "Streng (nur starke Items)": "Strict (strong items only)",
     "nur Sofortkauf": "instant buyout only", "Wert": "Stat", "Wichtigkeit": "Importance", "Mindestwert": "Minimum value", "(optional)": "(optional)",
@@ -61,7 +64,7 @@
     "📥 Ergebnisse auswerten – Top 5": "📥 Analyze results – top 5",
     "PASTE_HELP": "How it works: 1. Click “Find best value” above. 2. On the trade site, scroll all the way down so more listings load. 3. Press <b>Ctrl+A</b> and <b>Ctrl+C</b>. 4. Paste below with <b>Ctrl+V</b>. The page then ranks all listings by value.",
     "Hier den kopierten Text der Trade-Seite einfügen (Strg+V) …": "Paste the copied text from the trade site here (Ctrl+V) …",
-    "RANK_HELP": "<b>How ranking works:</b> each stat earns points = value on the item × importance. Points are normalised so a strong roll at importance 1 gives about 100 points, so e.g. 40% resistance and +1 skill level count fairly against each other. “Find best value” shows all items within your budget, sorted by most points. “Cheapest with minimum stats” shows the cheapest items that meet all minimum values you entered. Results come live from the official market.",
+    "RANK_HELP": "<b>How ranking works:</b> each stat earns points = value on the item × importance. Points are normalised so a strong roll at importance 1 gives about 100 points, so e.g. 40% resistance and +1 skill level count fairly against each other. “Find best value” shows all items from your minimum quality up, cheapest first. “Strongest items within budget” shows everything up to your budget – after one click on “Sum”, strongest first. “Cheapest with minimum stats” shows the cheapest items that meet all minimum values you entered. Results come live from the official market.",
     "Noch keine Werte – füg einen hinzu oder wähl eine Vorlage.": "No stats yet – add one or pick a template.",
     "Entfernen": "Remove", "≈ {0} Exalted": "≈ {0} Exalted",
     "Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen.": "Please pick at least one stat with importance above 0.",
@@ -115,9 +118,11 @@
     "Leben-Leech (physisch)": "Life leech (physical)", "Mana-Leech (physisch)": "Mana leech (physical)",
   };
   const DE = {
-    "FINDER_INTRO": "Wähl die Item-Art und die Werte, die du brauchst, und sag, wie wichtig dir jeder Wert ist (0–10). Der Finder öffnet die offizielle Trade-Seite so eingestellt, dass oben die Items mit den <b>meisten Punkten für dein Budget</b> stehen.",
+    "GUIDE_BEST": "<b>Auf der Trade-Seite geöffnet:</b> alle Items, die mindestens <b>{0} Punkte</b> erreichen (deine Mindestqualität) – <b>die günstigsten zuerst</b>. Die ersten Einträge sind deine beste Preis-Leistung. Zu wenige Treffer? Mindestqualität auf „Locker“ stellen. Zu schwach? Auf „Streng“.",
+    "GUIDE_STRONG": "<b>Auf der Trade-Seite geöffnet:</b> alle Items in deinem Budget. <b>Wichtig:</b> Die Trade-Seite sortiert zuerst immer nach Preis – klick einmal auf die Zeile <b>„Sum: …“</b> bei irgendeinem Item. Dann stehen die Items mit den <b>meisten Punkten</b> oben, und du siehst, was die Extra-Punkte kosten.",
+    "FINDER_INTRO": "Wähl die Item-Art und die Werte, die du brauchst, und sag, wie wichtig dir jeder Wert ist (0–10). <b>„Beste Preis-Leistung“</b> öffnet die offizielle Trade-Seite mit allen Items, die deine Mindestqualität erreichen, die günstigsten zuerst. <b>„Stärkste Items im Budget“</b> zeigt die besten Items, die du dir leisten kannst.",
     "PASTE_HELP": "So geht's: 1. Oben auf „Beste Preis-Leistung suchen“ klicken. 2. Auf der Trade-Seite einmal ganz nach unten scrollen, damit mehr Angebote laden. 3. <b>Strg+A</b> und <b>Strg+C</b> drücken. 4. Hier unten mit <b>Strg+V</b> einfügen. Eure Seite rankt dann alle Angebote nach Preis-Leistung.",
-    "RANK_HELP": "<b>So wird gerankt:</b> Jeder Wert bekommt Punkte = Wert auf dem Item × Wichtigkeit. Die Punkte sind so normiert, dass ein starker Wurf bei Wichtigkeit 1 etwa 100 Punkte bringt. So zählen z. B. 40 % Resistenz und 1 Skill-Level fair gegeneinander. „Beste Preis-Leistung“ zeigt alle Items bis zu deinem Budget, sortiert nach den meisten Punkten. „Günstigste mit Mindestwerten“ zeigt die billigsten Items, die alle eingetragenen Mindestwerte erfüllen. Die Ergebnisse kommen live vom offiziellen Markt.",
+    "RANK_HELP": "<b>So wird gerankt:</b> Jeder Wert bekommt Punkte = Wert auf dem Item × Wichtigkeit. Die Punkte sind so normiert, dass ein starker Wurf bei Wichtigkeit 1 etwa 100 Punkte bringt. So zählen z. B. 40 % Resistenz und 1 Skill-Level fair gegeneinander. „Beste Preis-Leistung“ zeigt alle Items ab deiner Mindestqualität, die günstigsten zuerst. „Stärkste Items im Budget“ zeigt alles bis zu deinem Budget – nach einem Klick auf „Sum“ die stärksten zuerst. „Günstigste mit Mindestwerten“ zeigt die billigsten Items, die alle eingetragenen Mindestwerte erfüllen. Die Ergebnisse kommen live vom offiziellen Markt.",
     "TRADE_TIP": "Tipp: Auf der Trade-Seite mit <b>Strg+F</b> nach dem Verkäufernamen suchen, dann siehst du das Item sofort und kannst „Travel to Hideout“ bzw. „Whisper“ nutzen.",
   };
   const NOTE_EN = 'Data: <a href="https://poe.ninja/poe2/economy" target="_blank" rel="noopener">poe.ninja</a>, fetched automatically every hour. ' +
@@ -136,7 +141,7 @@
   // Feste Texte der Seite übersetzen (einmal, bevor die Skripte Inhalte erzeugen)
   window.i18nStatic = function () {
     const btn = document.getElementById("langBtn");
-    if (btn) btn.innerHTML = lang === "en" ? "🌐 DE | <b>EN</b>" : "🌐 <b>DE</b> | EN";
+    if (btn) btn.querySelectorAll(".fl").forEach(a => a.classList.toggle("on", a.dataset.l === lang));
     if (lang !== "en") return;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: n => (n.parentElement && /^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
