@@ -78,6 +78,7 @@ svg.spark{display:block}
 .t-gold{background:#3a2c12;color:#f0c57a}
 .reco-sub{font-family:Cinzel,Georgia,serif;color:var(--gold2);font-size:18px;margin:22px 0 4px;font-weight:700;letter-spacing:.5px}
 .reco-secret{border-color:#5a4520;background:linear-gradient(180deg,#241d14,#1d1915)}
+#auto{background:var(--panel);border:1px solid #2f4a36;border-radius:12px;padding:14px 16px;margin-bottom:18px}
 #finder{background:var(--panel);border:1px solid #2f4054;border-radius:12px;padding:14px 16px;margin-bottom:18px}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .nav a{color:var(--text);text-decoration:none;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:13px}
@@ -154,7 +155,7 @@ header h1{display:none}
 
   <div id="warnings"></div>
 
-  <div class="tab-pane" data-pane="empfehlungen"><section id="reco" hidden></section></div>
+  <div class="tab-pane" data-pane="empfehlungen"><section id="reco" hidden></section><section id="auto" hidden></section></div>
 
   <div class="tab-pane" data-pane="finder"><section id="finder"></section></div>
 
@@ -435,6 +436,31 @@ header h1{display:none}
       }).join("")}</div>
       ${(E.geheimtipps && E.geheimtipps.length) ? `<h3 class="reco-sub">🤫 Geheimtipps \u2013 Low Budget (unter 1 Divine)</h3>${E.geheimIntro ? `<p class="reco-intro flat">${esc(E.geheimIntro)}</p>` : ""}<div class="reco-grid">${E.geheimtipps.map(cardHtml).join("")}</div>` : ""}
       ${E.hinweis ? `<p class="flat reco-intro" style="margin:12px 0 0;font-size:12px">${esc(E.hinweis)}</p>` : ""}`;
+    box.hidden = false;
+    box.querySelectorAll(".reco-n").forEach(n => n.onclick = () => {
+      st.q = n.dataset.n; $("#q").value = n.dataset.n; st.liquid = false; $("#liquid").checked = false; st.trend = ""; $("#trend").value = ""; render();
+      location.hash = "markt"; setTimeout(() => window.scrollTo({top: document.querySelector(".filters").offsetTop, behavior: "smooth"}), 60);
+    });
+  })();
+
+  // ---------- Automatische Signale ----------
+  (function(){
+    const A = D.auto, box = $("#auto");
+    if(!A || !box) return;
+    const groups = [["kaufen","📈 Kaufsignale","up","Kaufen"],["budget","🪙 Low-Budget-Signale (unter 1 Div)","gold","Low Budget"],["rebound","🔄 Rebound-Kandidaten","reb","Rebound?"],["verkaufen","🔥 \u00dcberhitzt \u2013 Verkaufen","down","Verkaufen"]];
+    const card = (r, g) => {
+      const pr = r.prognose || {};
+      const mid = ((pr.von||0)+(pr.bis||0))/2;
+      const p = (r.div!=null && r.div < 1 && r.ex) ? fmtNum(r.ex)+" Ex" : fmtNum(r.div)+" Div";
+      return `<div class="reco"><div class="reco-top"><span class="tag t-${g[2]}">${g[3]}</span><b class="reco-n" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">${esc(r.cat)}</span></div>
+        <div class="reco-p">Aktuell: <b>${p}</b> \u00b7 7 Tage: <span class="${cls(r.c7)}">${fmtPct(r.c7)}</span>${r.c24!=null ? ` \u00b7 24 Std: <span class="${cls(r.c24)}">${fmtPct(r.c24)}</span>` : ""}</div>
+        <div class="reco-f">Prognose (${esc(pr.zeitraum||"")}): <b class="${cls(mid)}">${fmtPct(pr.von)} bis ${fmtPct(pr.bis)}</b></div>
+        <div class="reco-w">${esc(r.warum)}</div></div>`;
+    };
+    const html = groups.filter(g => (A[g[0]]||[]).length).map(g => `<h3 class="reco-sub">${g[1]}</h3><div class="reco-grid">${A[g[0]].map(r => card(r, g)).join("")}</div>`).join("");
+    if(!html) return;
+    box.innerHTML = `<div class="reco-head"><h2>🤖 Automatische Signale</h2><span class="flat">jede Stunde neu berechnet \u00b7 Stand: ${esc(upd.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}))}</span></div>
+      <p class="reco-intro">Diese Signale berechnet das Programm jede Stunde aus den Marktdaten, nach festen Regeln: Trend, Handelsvolumen, \u00dcberhitzung. Sie erg\u00e4nzen meine Empfehlungen oben, kennen aber keine Meta oder Builds.</p>${html}`;
     box.hidden = false;
     box.querySelectorAll(".reco-n").forEach(n => n.onclick = () => {
       st.q = n.dataset.n; $("#q").value = n.dataset.n; st.liquid = false; $("#liquid").checked = false; st.trend = ""; $("#trend").value = ""; render();
