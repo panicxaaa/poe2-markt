@@ -75,6 +75,9 @@ svg.spark{display:block}
 .reco-p{margin:5px 0 3px;font-size:13px}
 .reco-w{color:var(--muted);font-size:13px}
 .reco-f{font-size:13px;margin:0 0 4px}
+.t-gold{background:#3a2c12;color:#f0c57a}
+.reco-sub{font-family:Cinzel,Georgia,serif;color:var(--gold2);font-size:18px;margin:22px 0 4px;font-weight:700;letter-spacing:.5px}
+.reco-secret{border-color:#5a4520;background:linear-gradient(180deg,#241d14,#1d1915)}
 #finder{background:var(--panel);border:1px solid #2f4054;border-radius:12px;padding:14px 16px;margin-bottom:18px}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .nav a{color:var(--text);text-decoration:none;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:13px}
@@ -408,6 +411,14 @@ header h1{display:none}
       return `<div class="reco-f">Prognose (${esc(pr.zeitraum||"")}): <b class="${cls((pr.von+pr.bis)/2)}">${fmtPct(pr.von)} bis ${fmtPct(pr.bis)}</b>${ziel}</div>`;
     };
     const AK = {kaufen:["Kaufen","up"], halten:["Halten","flat"], verkaufen:["Verkaufen","down"], spekulativ:["Spekulativ","reb"]};
+    const AK2 = {kaufen:["Geheimtipp","gold"], spekulativ:["Geheimtipp · spekulativ","reb"]};
+    const cardHtml = r => {
+      const it = byName[(r.name||"").toLowerCase()];
+      const ch = (it && r.preisEx && it.ex) ? (it.ex/r.preisEx-1)*100 : null;
+      const a = AK2[r.aktion] || AK2.kaufen;
+      const akt = it ? `<div class="reco-p">Aktuell: <b>${fmtNum(it.ex)} Ex</b> ${ch!=null ? `<span class="${cls(ch)}">(${fmtPct(ch)} seit Tipp)</span>` : ""}</div>` : "";
+      return `<div class="reco reco-secret"><div class="reco-top"><span class="tag t-${a[1]}">${esc(a[0])}</span><b class="${it?"reco-n":""}" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">Risiko: ${esc(r.risiko||"\u2013")}</span></div>${akt}${progLine(r)}<div class="reco-w">${esc(r.warum)}</div></div>`;
+    };
     box.innerHTML = `<div class="reco-head"><h2>💡 Claudes Empfehlungen</h2><span class="flat">Stand: ${esc(E.stand)}</span></div>
       ${E.intro ? `<p class="reco-intro">${esc(E.intro)}</p>` : ""}
       <div class="reco-grid">${E.items.map(r => {
@@ -422,6 +433,7 @@ header h1{display:none}
           ${progLine(r)}
           <div class="reco-w">${esc(r.warum)}</div></div>`;
       }).join("")}</div>
+      ${(E.geheimtipps && E.geheimtipps.length) ? `<h3 class="reco-sub">🤫 Geheimtipps \u2013 Low Budget (unter 1 Divine)</h3>${E.geheimIntro ? `<p class="reco-intro flat">${esc(E.geheimIntro)}</p>` : ""}<div class="reco-grid">${E.geheimtipps.map(cardHtml).join("")}</div>` : ""}
       ${E.hinweis ? `<p class="flat reco-intro" style="margin:12px 0 0;font-size:12px">${esc(E.hinweis)}</p>` : ""}`;
     box.hidden = false;
     box.querySelectorAll(".reco-n").forEach(n => n.onclick = () => {
