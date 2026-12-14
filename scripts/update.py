@@ -168,7 +168,19 @@ def auto_signals(items, epd):
                 "prognose": {"von": int(round(von)), "bis": int(round(bis)), "zeitraum": "3–7 Tage"}}
 
     skip = {"x:divine", "x:exalted", "x:chaos"}
-    pool = [it for it in items if it["id"] not in skip and it.get("div") and it.get("c7") is not None and liquid(it)]
+    # Schrott-Uniques aussortieren: viele Uniques stehen auf demselben Mindestpreis
+    # und haben tausende Angebote - deren Prozentwerte sind bedeutungslos.
+    floor = {}
+    for it in items:
+        if it["grp"] == "Uniques" and it.get("div"):
+            k = round(it["div"], 4)
+            floor[k] = floor.get(k, 0) + 1
+
+    def junk(it):
+        return it["grp"] == "Uniques" and ((it.get("listings") or 0) > 1000 or floor.get(round(it["div"], 4), 0) >= 5)
+
+    pool = [it for it in items if it["id"] not in skip and it.get("div") and it.get("c7") is not None
+            and liquid(it) and not junk(it) and it["div"] >= 0.02]
 
     def score(it):
         size = (it.get("vol") or it.get("listings") or 1)
