@@ -74,6 +74,28 @@ svg.spark{display:block}
 .reco-p{margin:5px 0 3px;font-size:13px}
 .reco-w{color:var(--muted);font-size:13px}
 .reco-f{font-size:13px;margin:0 0 4px}
+#finder{background:var(--panel);border:1px solid #2f4054;border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.nav a{color:var(--text);text-decoration:none;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:13px}
+.nav a:hover{border-color:var(--gold)}
+.refresh,.f-btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+.refresh,.f-main{background:var(--gold);color:#1a1208;font-weight:700;border-color:var(--gold)}
+.f-btn:hover,.refresh:hover{filter:brightness(1.12)}
+.f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;margin-bottom:10px}
+.f-grid label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
+#finder select,#finder input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit}
+.f-grid label.f-chk{flex-direction:row;align-items:center;font-size:14px}
+.f-table{margin:4px 0 8px}
+.f-table th{position:static;cursor:default;background:none}
+.f-table td{white-space:normal}
+.f-table select{width:100%;max-width:360px}
+.f-min{width:90px}
+.f-del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px}
+.f-del:hover{color:var(--down)}
+#finder input[type=range]{accent-color:var(--gold);vertical-align:middle}
+.f-w{display:inline-block;width:18px;text-align:right}
+.f-actions{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.f-help{font-size:12px;margin:8px 0 0}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
 .t-up{background:#1f3a27;color:var(--up)}.t-down{background:#3e211d;color:var(--down)}.t-flat{background:#2d2924;color:var(--text)}.t-reb{background:#1f2c3d;color:var(--blue)}
 @media (max-width:760px){ .hide-m{display:none} th{top:0;position:static} }
@@ -85,6 +107,7 @@ svg.spark{display:block}
     <div>
       <h1>PoE2 Marktanalyse</h1>
       <div class="sub">Liga: <b id="league">–</b> · Stand: <b id="updated">–</b> · <span id="nitems"></span></div>
+      <div class="nav"><a href="#reco">💡 Empfehlungen</a><a href="#finder">🔎 Item-Finder</a><a href="#markt">📊 Markt</a><button class="refresh" onclick="location.reload()">🔄 Markt aktualisieren</button></div>
     </div>
     <div class="rate">
       <div>
@@ -100,7 +123,9 @@ svg.spark{display:block}
 
   <section id="reco" hidden></section>
 
-  <section class="cards">
+  <section id="finder"></section>
+
+  <section class="cards" id="markt">
     <div class="card"><h3>📈 Steigt am stärksten <span id="lblUp"></span></h3><ol id="topUp"></ol></div>
     <div class="card"><h3>📉 Fällt am stärksten <span id="lblDown"></span></h3><ol id="topDown"></ol></div>
     <div class="card"><h3>🔥 Momentum-Signale</h3><ol id="topMom"></ol></div>
@@ -155,8 +180,7 @@ svg.spark{display:block}
   </div>
 </div>
 
-<script src="data.js"></script>
-<script src="empfehlungen.js"></script>
+<script>document.write('<script src="data.js?v='+Date.now()+'"><\/script><script src="empfehlungen.js?v='+Date.now()+'"><\/script><script src="finder.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 (function(){
   const D = window.MARKT_DATEN;
