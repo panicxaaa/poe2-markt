@@ -109,6 +109,8 @@
     get(k, d) { try { const v = localStorage.getItem("poe2finder:" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("poe2finder:" + k, JSON.stringify(v)); } catch (e) {} },
   };
+  const t = window.t || ((s, ...a) => a.reduce((r, v, i) => r.split("{" + i + "}").join(v), s));
+  const LOC = window.LOC || "de-DE";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 
@@ -177,7 +179,7 @@
     const top = solid.sort((a, b) => b.score - a.score).slice(0, 5);
     return { top, dropped: list.length - top.length, best, total: list.length, unpriced: list.filter(i => i.priceEx == null).length };
   }
-  function fmt(v) { return v == null ? "–" : v.toLocaleString("de-DE", { maximumFractionDigits: v >= 100 ? 0 : v >= 10 ? 1 : 2 }); }
+  function fmt(v) { return v == null ? "–" : v.toLocaleString(window.LOC || "de-DE", { maximumFractionDigits: v >= 100 ? 0 : v >= 10 ? 1 : 2 }); }
 
   function init() {
     const box = document.getElementById("finder");
@@ -191,41 +193,35 @@
     st.rows = st.rows.map(r => [r[0], r[1] ?? 5, r[2] ?? ""]);
     if (st.minq == null) st.minq = 25;
 
-    const catOpts = CATS.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</optgroup>`).join("");
+    const catOpts = CATS.map(([g, list]) => `<optgroup label="${esc(t(g))}">${list.map(([v, l]) => `<option value="${v}">${esc(t(l))}</option>`).join("")}</optgroup>`).join("");
     const groups = [...new Set(STATS.map(s => s[3]))];
-    const statOpts = groups.map(g => `<optgroup label="${esc(g)}">${STATS.filter(s => s[3] === g).map(s => `<option value="${s[1]}">${esc(s[0])}</option>`).join("")}</optgroup>`).join("");
+    const statOpts = groups.map(g => `<optgroup label="${esc(t(g))}">${STATS.filter(s => s[3] === g).map(s => `<option value="${s[1]}">${esc(t(s[0]))}</option>`).join("")}</optgroup>`).join("");
 
     box.innerHTML = `
-      <div class="reco-head"><h2>🔎 Item-Finder – Preis-Leistung</h2><span class="flat">Liga: ${esc(league)}</span></div>
-      <p class="reco-intro">Wähl die Item-Art und die Werte, die du brauchst, und sag, wie wichtig dir jeder Wert ist (0–10).
-        Der Finder öffnet die offizielle Trade-Seite so eingestellt, dass oben die Items mit den <b>meisten Punkten für dein Budget</b> stehen.</p>
+      <div class="reco-head"><h2>🔎 ${t("Item-Finder – Preis-Leistung")}</h2><span class="flat">${t("Liga")}: ${esc(league)}</span></div>
+      <p class="reco-intro">${t("FINDER_INTRO")}</p>
       <div class="f-grid">
-        <label>Item-Art<select id="f-cat">${catOpts}</select></label>
-        <label>Budget (Divine)<input id="f-budget" type="number" min="0" step="0.5"><small id="f-budget-ex" class="flat"></small></label>
-        <label>Vorlage<select id="f-preset">${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join("")}</select></label>
-        <label>Mindestqualität<select id="f-minq"><option value="0">Alle Items</option><option value="15">Locker</option><option value="25">Normal</option><option value="40">Streng (nur starke Items)</option></select></label>
-        <label class="chk f-chk"><input type="checkbox" id="f-instant"> nur Sofortkauf</label>
+        <label>${t("Item-Art")}<select id="f-cat">${catOpts}</select></label>
+        <label>${t("Budget (Divine)")}<input id="f-budget" type="number" min="0" step="0.5"><small id="f-budget-ex" class="flat"></small></label>
+        <label>${t("Vorlage")}<select id="f-preset">${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}">${esc(t(p.label))}</option>`).join("")}</select></label>
+        <label>${t("Mindestqualität")}<select id="f-minq"><option value="0">${t("Alle Items")}</option><option value="15">${t("Locker")}</option><option value="25">${t("Normal")}</option><option value="40">${t("Streng (nur starke Items)")}</option></select></label>
+        <label class="chk f-chk"><input type="checkbox" id="f-instant"> ${t("nur Sofortkauf")}</label>
       </div>
-      <table class="f-table"><thead><tr><th class="l">Wert</th><th>Wichtigkeit</th><th>Mindestwert <span class="flat">(optional)</span></th><th></th></tr></thead><tbody id="f-rows"></tbody></table>
-      <button class="f-btn f-add" id="f-add">+ Wert hinzufügen</button>
+      <table class="f-table"><thead><tr><th class="l">${t("Wert")}</th><th>${t("Wichtigkeit")}</th><th>${t("Mindestwert")} <span class="flat">${t("(optional)")}</span></th><th></th></tr></thead><tbody id="f-rows"></tbody></table>
+      <button class="f-btn f-add" id="f-add">${t("+ Wert hinzufügen")}</button>
       <div class="f-actions">
-        <button class="f-btn f-main" id="f-best">🏆 Beste Preis-Leistung suchen</button>
-        <button class="f-btn" id="f-cheap">💰 Günstigste mit Mindestwerten</button>
-        <button class="f-btn f-claude" id="f-copy">📋 Anfrage für Claude kopieren (Top 5 mit Begründung)</button>
+        <button class="f-btn f-main" id="f-best">${t("🏆 Beste Preis-Leistung suchen")}</button>
+        <button class="f-btn" id="f-cheap">${t("💰 Günstigste mit Mindestwerten")}</button>
+        <button class="f-btn f-claude" id="f-copy">${t("📋 Anfrage für Claude kopieren (Top 5 mit Begründung)")}</button>
       </div>
       <div id="f-copied" class="f-help"></div>
       <div class="f-paste">
-        <h3 class="reco-sub">📥 Ergebnisse auswerten – Top 5</h3>
-        <p class="flat f-help" style="margin:0 0 8px">So geht's: 1. Oben auf „Beste Preis-Leistung suchen“ klicken. 2. Auf der Trade-Seite einmal ganz nach unten scrollen, damit mehr Angebote laden.
-          3. <b>Strg+A</b> und <b>Strg+C</b> drücken. 4. Hier unten mit <b>Strg+V</b> einfügen. Eure Seite rankt dann alle Angebote nach Preis-Leistung.</p>
-        <textarea id="f-in" rows="3" placeholder="Hier den kopierten Text der Trade-Seite einfügen (Strg+V) …"></textarea>
+        <h3 class="reco-sub">${t("📥 Ergebnisse auswerten – Top 5")}</h3>
+        <p class="flat f-help" style="margin:0 0 8px">${t("PASTE_HELP")}</p>
+        <textarea id="f-in" rows="3" placeholder="${t("Hier den kopierten Text der Trade-Seite einfügen (Strg+V) …")}"></textarea>
         <div id="f-out"></div>
       </div>
-      <p class="flat f-help"><b>So wird gerankt:</b> Jeder Wert bekommt Punkte = Wert auf dem Item × Wichtigkeit. Die Punkte sind so normiert, dass ein starker Wurf
-        bei Wichtigkeit 1 etwa 100 Punkte bringt. So zählen z. B. 40 % Resistenz und 1 Skill-Level fair gegeneinander.
-        „Beste Preis-Leistung“ zeigt alle Items bis zu deinem Budget, sortiert nach den meisten Punkten.
-        „Günstigste mit Mindestwerten“ zeigt die billigsten Items, die alle eingetragenen Mindestwerte erfüllen.
-        Die Ergebnisse kommen live vom offiziellen Markt.</p>`;
+      <p class="flat f-help">${t("RANK_HELP")}</p>`;
 
     const $ = s => box.querySelector(s);
     $("#f-cat").value = st.cat;
@@ -236,15 +232,15 @@
     function save() { store.set("state", st); }
     function budgetHint() {
       const b = parseFloat(st.budget);
-      $("#f-budget-ex").textContent = (epd && b > 0) ? `≈ ${Math.round(b * epd).toLocaleString("de-DE")} Exalted` : "";
+      $("#f-budget-ex").textContent = (epd && b > 0) ? t("≈ {0} Exalted", Math.round(b * epd).toLocaleString(LOC)) : "";
     }
     function renderRows() {
       $("#f-rows").innerHTML = st.rows.map((r, i) => `<tr>
         <td class="l"><select data-i="${i}" data-k="0">${statOpts}</select></td>
         <td><input type="range" min="0" max="10" step="1" value="${r[1]}" data-i="${i}" data-k="1"> <b class="f-w">${r[1]}</b></td>
         <td><input type="number" class="f-min" placeholder="–" value="${esc(r[2])}" data-i="${i}" data-k="2"></td>
-        <td><button class="f-del" data-del="${i}" title="Entfernen">✕</button></td></tr>`).join("") ||
-        '<tr><td colspan="4" class="flat">Noch keine Werte – füg einen hinzu oder wähl eine Vorlage.</td></tr>';
+        <td><button class="f-del" data-del="${i}" title="${t("Entfernen")}">✕</button></td></tr>`).join("") ||
+        '<tr><td colspan="4" class="flat">' + t("Noch keine Werte – füg einen hinzu oder wähl eine Vorlage.") + '</td></tr>';
       $("#f-rows").querySelectorAll("select").forEach(s => { s.value = st.rows[+s.dataset.i][0]; });
       $("#f-rows").querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => {
         const i = +el.dataset.i, k = +el.dataset.k;
@@ -293,12 +289,12 @@
     }
     $("#f-best").onclick = () => {
       const q = bestQuery();
-      if (!q) { alert("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen."); return; }
+      if (!q) { alert(t("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen.")); return; }
       open(q);
     };
     $("#f-cheap").onclick = () => {
       const rows = st.rows.filter(r => BY_ID[r[0]]);
-      if (!rows.length) { alert("Bitte mindestens einen Wert wählen."); return; }
+      if (!rows.length) { alert(t("Bitte mindestens einen Wert wählen.")); return; }
       const q = baseQuery();
       q.stats = [{ type: "and", filters: rows.map(r => {
         const m = parseFloat(r[2]);
@@ -309,7 +305,7 @@
 
     $("#f-copy").onclick = async () => {
       const q = bestQuery();
-      if (!q) { alert("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen."); return; }
+      if (!q) { alert(t("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen.")); return; }
       const catLabel = (CATS.flatMap(c => c[1]).find(c => c[0] === st.cat) || [st.cat, st.cat])[1];
       const lines = st.rows.filter(r => BY_ID[r[0]]).map(r =>
         `- ${BY_ID[r[0]][0]}: Wichtigkeit ${r[1]}/10` + ((r[2] !== "" && !isNaN(parseFloat(r[2]))) ? `, mindestens ${r[2]}` : ""));
@@ -320,8 +316,8 @@
       let ok = false;
       try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
       $("#f-copied").innerHTML = ok
-        ? "✅ Kopiert! Füg den Text jetzt im Chat mit Claude ein (Strg+V) und schick ihn ab."
-        : `Automatisches Kopieren ging nicht. Markier den Text und kopier ihn von Hand (Strg+A, Strg+C):<br><textarea rows="9" style="width:100%;background:#221e1a;color:#ece4d8;border:1px solid #332d27;border-radius:7px">${esc(txt)}</textarea>`;
+        ? t("✅ Kopiert! Füg den Text jetzt im Chat mit Claude ein (Strg+V) und schick ihn ab.")
+        : `${t("Automatisches Kopieren ging nicht. Markier den Text und kopier ihn von Hand (Strg+A, Strg+C):")}<br><textarea rows="9" style="width:100%;background:#221e1a;color:#ece4d8;border:1px solid #332d27;border-radius:7px">${esc(txt)}</textarea>`;
     };
 
     function renderResults() {
@@ -329,39 +325,39 @@
       if (!txt.trim()) { $("#f-out").innerHTML = ""; return; }
       const list = parseTrade(txt);
       if (!list.length) {
-        $("#f-out").innerHTML = '<p class="warn">Im eingefügten Text habe ich keine Angebote erkannt. Bitte auf der Trade-Seite Strg+A und Strg+C drücken, wenn die Angebote geladen sind, und alles einfügen.</p>';
+        $("#f-out").innerHTML = '<p class="warn">' + t("Im eingefügten Text habe ich keine Angebote erkannt. Bitte auf der Trade-Seite Strg+A und Strg+C drücken, wenn die Angebote geladen sind, und alles einfügen.") + '</p>';
         return;
       }
       const b = parseFloat(st.budget), budgetEx = (b > 0 && epd) ? b * epd : null;
       const r = rankTrade(list, budgetEx);
       if (!r.top.length) {
-        $("#f-out").innerHTML = `<p class="warn">${list.length} Angebote erkannt, aber keins passt ins Budget oder hat einen bekannten Preis.</p>`;
+        $("#f-out").innerHTML = `<p class="warn">${t("{0} Angebote erkannt, aber keins passt ins Budget oder hat einen bekannten Preis.", list.length)}</p>`;
         return;
       }
       const url = (() => { const q = bestQuery(); return q ? tradeUrl(q) : "https://www.pathofexile.com/trade2/search/poe2/" + encodeURIComponent(league); })();
       const why = (it, i) => {
         const w = [];
-        if (i === 0) w.push("Bestes Verhältnis aus Punkten und Preis in deiner Auswahl.");
+        if (i === 0) w.push(t("Bestes Verhältnis aus Punkten und Preis in deiner Auswahl."));
         const pct = Math.round(it.sum / r.best * 100);
-        w.push(`${fmt(it.sum)} Punkte (${pct} % vom stärksten Angebot) für ${fmt(it.priceEx)} Ex → ${fmt(it.ratio)} Punkte pro Exalted.`);
-        if (it.pseudo.length) w.push("Deine Wunschwerte: " + it.pseudo.join(", ") + ".");
+        w.push(t("{0} Punkte ({1} % vom stärksten Angebot) für {2} Ex → {3} Punkte pro Exalted.", fmt(it.sum), pct, fmt(it.priceEx), fmt(it.ratio)));
+        if (it.pseudo.length) w.push(t("Deine Wunschwerte:") + " " + it.pseudo.join(", ") + ".");
         const extra = it.mods.filter(m => /maximum life|all elemental|to all attributes|movement speed|level of all/i.test(m) && !it.pseudo.some(p => p.toLowerCase().includes(m.toLowerCase().replace(/^\+/, ""))));
-        if (extra.length) w.push("Bonus: " + extra.join(", ") + ".");
-        if (!it.exact) w.push("Preis ist verhandelbar (Asking Price).");
-        if (/afk/i.test(it.status)) w.push("⚠ Verkäufer ist gerade AFK.");
+        if (extra.length) w.push(t("Bonus:") + " " + extra.join(", ") + ".");
+        if (!it.exact) w.push(t("Preis ist verhandelbar (Asking Price)."));
+        if (/afk/i.test(it.status)) w.push(t("⚠ Verkäufer ist gerade AFK."));
         return w;
       };
-      $("#f-out").innerHTML = `<p class="flat f-help">${r.total} Angebote erkannt · ${r.total - r.top.length} aussortiert (zu teuer, zu schwach oder unbekannte Währung) · Budget: ${budgetEx ? fmt(budgetEx) + " Ex" : "keins"}</p>
+      $("#f-out").innerHTML = `<p class="flat f-help">${t("{0} Angebote erkannt · {1} aussortiert (zu teuer, zu schwach oder unbekannte Währung) · Budget: {2}", r.total, r.total - r.top.length, budgetEx ? fmt(budgetEx) + " Ex" : t("keins"))}</p>
         <div class="reco-grid">${r.top.map((it, i) => `<div class="reco ${i === 0 ? "reco-secret" : ""}">
           <div class="reco-top"><span class="tag ${i === 0 ? "t-gold" : "t-up"}">#${i + 1}</span><b>${esc(it.name)}</b><span class="risk">${esc(it.status || "")}</span></div>
-          <div class="reco-p">Preis: <b>${fmt(it.amount)}× ${esc(it.currency)}</b> <span class="flat">(≈ ${fmt(it.priceEx)} Ex)</span> · Punkte: <b>${fmt(it.sum)}</b></div>
+          <div class="reco-p">${t("Preis")}: <b>${fmt(it.amount)}× ${esc(it.currency)}</b> <span class="flat">(≈ ${fmt(it.priceEx)} Ex)</span> · ${t("Punkte")}: <b>${fmt(it.sum)}</b></div>
           <div class="reco-w" style="color:var(--text)">${why(it, i).map(esc).join("<br>")}</div>
-          <details class="f-mods"><summary>Alle Werte anzeigen</summary>${it.mods.map(esc).join("<br>")}${it.note ? `<br><i>${esc(it.note)}</i>` : ""}</details>
-          <div class="f-links"><a href="${url}" target="_blank" rel="noopener">Zur Trade-Suche ↗</a> · Verkäufer: <b>${esc(it.seller)}</b> <button class="f-btn f-cp" data-s="${esc(it.seller)}">Name kopieren</button></div>
+          <details class="f-mods"><summary>${t("Alle Werte anzeigen")}</summary>${it.mods.map(esc).join("<br>")}${it.note ? `<br><i>${esc(it.note)}</i>` : ""}</details>
+          <div class="f-links"><a href="${url}" target="_blank" rel="noopener">${t("Zur Trade-Suche ↗")}</a> · ${t("Verkäufer")}: <b>${esc(it.seller)}</b> <button class="f-btn f-cp" data-s="${esc(it.seller)}">${t("Name kopieren")}</button></div>
         </div>`).join("")}</div>
-        <p class="flat f-help">Tipp: Auf der Trade-Seite mit <b>Strg+F</b> nach dem Verkäufernamen suchen, dann siehst du das Item sofort und kannst „Travel to Hideout“ bzw. „Whisper“ nutzen.</p>`;
+        <p class="flat f-help">${t("TRADE_TIP")}</p>`;
       $("#f-out").querySelectorAll(".f-cp").forEach(btn => btn.onclick = async () => {
-        try { await navigator.clipboard.writeText(btn.dataset.s); btn.textContent = "✓ kopiert"; } catch (e) { btn.textContent = btn.dataset.s; }
+        try { await navigator.clipboard.writeText(btn.dataset.s); btn.textContent = t("✓ kopiert"); } catch (e) { btn.textContent = btn.dataset.s; }
       });
     }
     $("#f-in").addEventListener("input", renderResults);
