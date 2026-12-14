@@ -73,6 +73,7 @@ svg.spark{display:block}
 .risk{margin-left:auto;color:var(--muted);font-size:12px}
 .reco-p{margin:5px 0 3px;font-size:13px}
 .reco-w{color:var(--muted);font-size:13px}
+.reco-f{font-size:13px;margin:0 0 4px}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
 .t-up{background:#1f3a27;color:var(--up)}.t-down{background:#3e211d;color:var(--down)}.t-flat{background:#2d2924;color:var(--text)}.t-reb{background:#1f2c3d;color:var(--blue)}
 @media (max-width:760px){ .hide-m{display:none} th{top:0;position:static} }
@@ -343,6 +344,13 @@ svg.spark{display:block}
     if(!E || !E.items || !box) return;
     const byName = {};
     items.forEach(i => { const k = i.name.toLowerCase(); if(!byName[k] || i.grp==="Börse") byName[k] = i; });
+    const progLine = r => {
+      const pr = r.prognose; if(!pr) return "";
+      const base = r.preisEx || r.preisDiv, u = r.preisEx ? " Ex" : " Div";
+      const z = v => fmtNum(base*(1+v/100));
+      const ziel = (!pr.ohneZiel && base) ? ` <span class="flat">→ ca. ${z(pr.von)}–${z(pr.bis)}${u}</span>` : "";
+      return `<div class="reco-f">Prognose (${esc(pr.zeitraum||"")}): <b class="${cls((pr.von+pr.bis)/2)}">${fmtPct(pr.von)} bis ${fmtPct(pr.bis)}</b>${ziel}</div>`;
+    };
     const AK = {kaufen:["Kaufen","up"], halten:["Halten","flat"], verkaufen:["Verkaufen","down"], spekulativ:["Spekulativ","reb"]};
     box.innerHTML = `<div class="reco-head"><h2>💡 Claudes Empfehlungen</h2><span class="flat">Stand: ${esc(E.stand)}</span></div>
       ${E.intro ? `<p class="reco-intro">${esc(E.intro)}</p>` : ""}
@@ -355,6 +363,7 @@ svg.spark{display:block}
         const p = it ? (r.preisEx ? fmtNum(it.ex)+" Ex" : price(it)) : "–";
         return `<div class="reco"><div class="reco-top"><span class="tag t-${a[1]}">${esc(a[0])}</span><b class="reco-n" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">Risiko: ${esc(r.risiko||"–")}</span></div>
           <div class="reco-p">Aktuell: <b>${p}</b> ${ch!=null ? `<span class="${cls(ch)}">(${fmtPct(ch)} seit Empfehlung)</span>` : ""}</div>
+          ${progLine(r)}
           <div class="reco-w">${esc(r.warum)}</div></div>`;
       }).join("")}</div>
       ${E.hinweis ? `<p class="flat reco-intro" style="margin:12px 0 0;font-size:12px">${esc(E.hinweis)}</p>` : ""}`;
