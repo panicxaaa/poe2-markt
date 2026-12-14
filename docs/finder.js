@@ -120,7 +120,7 @@
     if (D.exPerDiv) t["divine orb"] = D.exPerDiv;
     return t;
   }
-  const NOISE = /^(online|afk|offline|search items\.\.\.|in person.*|instant buyout.*|showing \d+.*|poe2 - .*|load more.*)$/i;
+  const NOISE = /^(online|afk|offline|direct whisper|ignore player|travel to hideout|search items\.\.\.|in person.*|instant buyout.*|showing \d+.*|poe2 - .*|load more.*)$/i;
   const SELLER = /^\[?([^\]\s(]+#\d{2,6})\]?(\([^)]*\))?\s+listed\b/i;
   function parseTrade(txt) {
     const cur = currencyTable();
@@ -152,7 +152,7 @@
     }
     const modStart = b.findIndex((l, k) => k > il && !/^(requires|quality|sockets|item level|rune|corrupted)/i.test(l));
     const modEnd = si >= 0 ? si : pi;
-    const mods = modStart > 0 ? b.slice(modStart, modEnd).filter(l => !/^~/.test(l)) : [];
+    const mods = modStart > 0 ? b.slice(modStart, modEnd).filter(l => !/^~/.test(l) && !/^[PS]\d+$/.test(l)) : [];
     const sum = si >= 0 ? parseFloat(b[si].replace(/^sum:\s*/i, "").replace(",", ".")) : null;
     const pseudo = si >= 0 ? b.slice(si + 1, pi).filter(l => !/^~/.test(l) && !/price:/i.test(l)) : [];
     const note = (b.find(l => /^~/.test(l)) || "");
