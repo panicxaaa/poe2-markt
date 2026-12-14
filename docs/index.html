@@ -59,8 +59,22 @@ tr:hover td{background:var(--panel)}
 .more{display:block;margin:16px auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 18px;cursor:pointer;font:inherit}
 .note{color:var(--muted);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
 .warn{background:#2a1d12;border:1px solid #5a3d1d;color:#f0c57a;padding:10px 14px;border-radius:8px;margin-bottom:14px}
+[hidden]{display:none!important}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 svg.spark{display:block}
+#reco{background:var(--panel);border:1px solid #4a3a22;border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.reco-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.reco-head h2{margin:0;font-family:Georgia,serif;color:var(--gold2);font-size:20px;font-weight:600}
+.reco-intro{margin:6px 0 12px}
+.reco-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.reco{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.reco-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reco-n{cursor:pointer}.reco-n:hover{color:var(--gold2)}
+.risk{margin-left:auto;color:var(--muted);font-size:12px}
+.reco-p{margin:5px 0 3px;font-size:13px}
+.reco-w{color:var(--muted);font-size:13px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
+.t-up{background:#1f3a27;color:var(--up)}.t-down{background:#3e211d;color:var(--down)}.t-flat{background:#2d2924;color:var(--text)}.t-reb{background:#1f2c3d;color:var(--blue)}
 @media (max-width:760px){ .hide-m{display:none} th{top:0;position:static} }
 </style>
 </head>
@@ -82,6 +96,8 @@ svg.spark{display:block}
   </header>
 
   <div id="warnings"></div>
+
+  <section id="reco" hidden></section>
 
   <section class="cards">
     <div class="card"><h3>📈 Steigt am stärksten <span id="lblUp"></span></h3><ol id="topUp"></ol></div>
@@ -139,6 +155,7 @@ svg.spark{display:block}
 </div>
 
 <script src="data.js"></script>
+<script src="empfehlungen.js"></script>
 <script>
 (function(){
   const D = window.MARKT_DATEN;
@@ -319,6 +336,34 @@ svg.spark{display:block}
     const p = pts.map((v,i)=>`${(i/(pts.length-1)*(w-2)+1).toFixed(1)},${(h-2-(v-min)/r*(h-4)).toFixed(1)}`).join(" ");
     return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" points="${p}"/></svg>`;
   }
+
+  // ---------- Empfehlungen ----------
+  (function(){
+    const E = window.EMPFEHLUNGEN, box = $("#reco");
+    if(!E || !E.items || !box) return;
+    const byName = {};
+    items.forEach(i => { const k = i.name.toLowerCase(); if(!byName[k] || i.grp==="Börse") byName[k] = i; });
+    const AK = {kaufen:["Kaufen","up"], halten:["Halten","flat"], verkaufen:["Verkaufen","down"], spekulativ:["Spekulativ","reb"]};
+    box.innerHTML = `<div class="reco-head"><h2>💡 Claudes Empfehlungen</h2><span class="flat">Stand: ${esc(E.stand)}</span></div>
+      ${E.intro ? `<p class="reco-intro">${esc(E.intro)}</p>` : ""}
+      <div class="reco-grid">${E.items.map(r => {
+        const it = byName[r.name.toLowerCase()];
+        let ch = null;
+        if(it && r.preisEx && it.ex) ch = (it.ex/r.preisEx-1)*100;
+        else if(it && r.preisDiv && it.div) ch = (it.div/r.preisDiv-1)*100;
+        const a = AK[r.aktion] || [r.aktion, "flat"];
+        const p = it ? (r.preisEx ? fmtNum(it.ex)+" Ex" : price(it)) : "–";
+        return `<div class="reco"><div class="reco-top"><span class="tag t-${a[1]}">${esc(a[0])}</span><b class="reco-n" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">Risiko: ${esc(r.risiko||"–")}</span></div>
+          <div class="reco-p">Aktuell: <b>${p}</b> ${ch!=null ? `<span class="${cls(ch)}">(${fmtPct(ch)} seit Empfehlung)</span>` : ""}</div>
+          <div class="reco-w">${esc(r.warum)}</div></div>`;
+      }).join("")}</div>
+      ${E.hinweis ? `<p class="flat reco-intro" style="margin:12px 0 0;font-size:12px">${esc(E.hinweis)}</p>` : ""}`;
+    box.hidden = false;
+    box.querySelectorAll(".reco-n").forEach(n => n.onclick = () => {
+      st.q = n.dataset.n; $("#q").value = n.dataset.n; st.liquid = false; $("#liquid").checked = false; st.trend = ""; $("#trend").value = ""; render();
+      window.scrollTo({top: document.querySelector(".filters").offsetTop, behavior: "smooth"});
+    });
+  })();
 
   render();
 })();
