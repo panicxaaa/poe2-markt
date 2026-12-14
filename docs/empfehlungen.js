@@ -29,5 +29,20 @@ window.EMPFEHLUNGEN = {
     { name: "Atalui's Bloodletting", prognose: { von: -70, bis: -40, zeitraum: "1–2 Wochen" }, aktion: "verkaufen", risiko: "mittel", preisDiv: 22.4,
       warum: "+794 % in 7 Tagen, stark überhitzt. Wer eins hat, sollte jetzt verkaufen." }
   ],
+  geheimIntro: "Günstige Chancen unter 1 Divine, ideal für kleines Budget. Tipp: lieber 3–4 Tipps mit je ein paar Exalted streuen als alles auf einen setzen. Preise in Exalted (Stand 14.12.2026, 21:30).",
+  geheimtipps: [
+    { name: "Greater Exalted Orb", aktion: "kaufen", risiko: "niedrig", preisEx: 14.1, prognose: { von: 10, bis: 30, zeitraum: "1–2 Wochen" },
+      warum: "Standard-Upgrade beim Craften. Steigt seit Tagen stetig (+72 % in 7 Tagen) ohne Hype-Spitze und wird sehr viel gehandelt, also jederzeit schnell wieder verkaufbar." },
+    { name: "Greater Chaos Orb", aktion: "kaufen", risiko: "niedrig", preisEx: 15.6, prognose: { von: 10, bis: 30, zeitraum: "1–2 Wochen" },
+      warum: "Gleiches Muster wie Greater Exalted: +80 % in 7 Tagen, über 900 Div Tagesvolumen. Die Nachfrage wächst mit jedem Spieler, der ins Endgame kommt." },
+    { name: "Incurable Hide", aktion: "kaufen", risiko: "mittel", preisEx: 51.2, prognose: { von: 5, bis: 30, zeitraum: "1–2 Wochen" },
+      warum: "Das Crafting-Material mit dem größten Handelsvolumen unter 1 Divine. Stetiger Anstieg (+77 %) ohne Überhitzung." },
+    { name: "Deadly Fate", aktion: "kaufen", risiko: "mittel", preisEx: 47.5, prognose: { von: 0, bis: 40, zeitraum: "1–2 Wochen" },
+      warum: "Die anderen Fate-Fragmente sind schon stark gestiegen (Victorious +101 %, Cowardly +153 %), Deadly Fate erst +45 %. Klassischer Nachzügler mit Aufholpotenzial." },
+    { name: "Tul's Catalyst", aktion: "kaufen", risiko: "mittel", preisEx: 9.8, prognose: { von: 0, bis: 40, zeitraum: "1–2 Wochen" },
+      warum: "Sehr billiger Einstieg. Andere Katalysatoren sind schon davongezogen (Reaver +157 %, Sibilant +116 %), Tul's hinkt mit +84 % hinterher." },
+    { name: "Omen of Sinistral Crystallisation", aktion: "spekulativ", risiko: "mittel", preisEx: 29.7, prognose: { von: -10, bis: 40, zeitraum: "1–2 Wochen" },
+      warum: "Crafting-Omen nach −30 % Absturz, zieht in der letzten Stunde schon wieder an. Die Dextral-Variante kostet das Doppelte, hier ist Luft nach oben." }
+  ],
   hinweis: "Das sind Einschätzungen, keine Garantie. Die Liga ist erst wenige Tage alt und die Preise schwanken stark. Setz nie alles auf ein Item. Die Prognosen sind grobe Schätzungen auf Basis von Trend, Handelsvolumen, Meta und typischen Liga-Verläufen. Grün oder rot neben dem Preis zeigt, wie sich das Item seit der Empfehlung entwickelt hat."
 };
