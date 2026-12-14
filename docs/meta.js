@@ -44,6 +44,10 @@ window.META = {
     const D = window.MARKT_DATEN || {};
     const league = D.league || "Conquerors of Wraeclast";
     const byName = new Map((D.items || []).map(i => [i.name.toLowerCase(), i]));
+    // Viele Uniques auf exakt demselben Preis = Mindestpreis ohne echte Nachfrage
+    const floorCnt = {};
+    (D.items || []).forEach(i => { if (i.grp === "Uniques" && i.div) { const k = i.div.toFixed(4); floorCnt[k] = (floorCnt[k] || 0) + 1; } });
+    const isFloor = it => it && it.grp === "Uniques" && it.div && floorCnt[it.div.toFixed(4)] >= 5;
     const price = it => !it ? "–" : (it.div != null && it.div >= 1 ? num(it.div) + " Div" : num(it.ex) + " Ex");
     const spark = (pts, up) => {
       if (!pts || pts.length < 2) return "";
@@ -61,16 +65,16 @@ window.META = {
     };
 
     // Meta-Uniques mit Preis
-    const uq = M.uniques.map(([n, share]) => ({ n, share, it: byName.get(n.toLowerCase()) }));
-    const rising = uq.filter(u => u.it && u.it.c7 != null && u.it.c7 > 5).sort((a, b) => b.it.c7 - a.it.c7).slice(0, 3);
+    const uq = M.uniques.map(([n, share]) => { const it = byName.get(n.toLowerCase()); return { n, share, it, floor: isFloor(it) }; });
+    const rising = uq.filter(u => u.it && !u.floor && u.it.c7 != null && u.it.c7 > 5).sort((a, b) => b.it.c7 - a.it.c7).slice(0, 3);
     const uRows = uq.map(u => {
       const it = u.it;
       return `<tr>
         <td class="l"><div class="nm">${it && it.icon ? `<img loading="lazy" src="${esc(it.icon)}" alt="">` : ""}<div>${esc(u.n)}<div class="flat" style="font-size:12px">${it ? esc(t(it.cat)) : T("kein Marktpreis", "no market price")}</div></div></div></td>
         <td>${num(u.share, 1)} %</td>
         <td><b>${price(it)}</b></td>
-        <td class="${cls(it && it.c7)}">${pct(it && it.c7)}</td>
-        <td class="hide-m">${it ? spark(it.sp, (it.c7 || 0) >= 0) : ""}</td>
+        <td class="${u.floor ? "flat" : cls(it && it.c7)}">${u.floor ? `<span title="${T("Liegt auf dem Mindestpreis – sehr viele Angebote, Prozentwerte sind hier nicht aussagekräftig.", "Sits at the minimum price – lots of listings, percentages are meaningless here.")}">${T("Mindestpreis", "floor price")}</span>` : pct(it && it.c7)}</td>
+        <td class="hide-m">${it && !u.floor ? spark(it.sp, (it.c7 || 0) >= 0) : ""}</td>
         <td><a href="${uniqUrl(u.n)}" target="_blank" rel="noopener">${T("Trade ↗", "Trade ↗")}</a></td></tr>`;
     }).join("");
 
