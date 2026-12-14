@@ -128,7 +128,9 @@
       <div class="f-actions">
         <button class="f-btn f-main" id="f-best">🏆 Beste Preis-Leistung suchen</button>
         <button class="f-btn" id="f-cheap">💰 Günstigste mit Mindestwerten</button>
+        <button class="f-btn f-claude" id="f-copy">📋 Anfrage für Claude kopieren (Top 5 mit Begründung)</button>
       </div>
+      <div id="f-copied" class="f-help"></div>
       <p class="flat f-help"><b>So wird gerankt:</b> Jeder Wert bekommt Punkte = Wert auf dem Item × Wichtigkeit. Die Punkte sind so normiert, dass ein starker Wurf
         bei Wichtigkeit 1 etwa 100 Punkte bringt. So zählen z. B. 40 % Resistenz und 1 Skill-Level fair gegeneinander.
         „Beste Preis-Leistung“ zeigt alle Items bis zu deinem Budget, sortiert nach den meisten Punkten.
@@ -182,19 +184,24 @@
       }
       return { status: { option: st.instant ? "securable" : "online" }, filters };
     }
-    function open(q) {
-      const url = "https://www.pathofexile.com/trade2/search/poe2/" + encodeURIComponent(league) + "?q=" + encodeURIComponent(JSON.stringify(q));
-      window.open(url, "_blank", "noopener");
+    function tradeUrl(q) {
+      return "https://www.pathofexile.com/trade2/search/poe2/" + encodeURIComponent(league) + "?q=" + encodeURIComponent(JSON.stringify(q));
     }
-    $("#f-best").onclick = () => {
+    function open(q) { window.open(tradeUrl(q), "_blank", "noopener"); }
+    function bestQuery() {
       const rows = st.rows.filter(r => r[1] > 0 && BY_ID[r[0]]);
-      if (!rows.length) { alert("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen."); return; }
+      if (!rows.length) return null;
       const q = baseQuery();
       q.stats = [{ type: "weight", value: { min: 1 },
         filters: rows.map(r => ({ id: r[0], value: { weight: +(r[1] * BY_ID[r[0]][2]).toFixed(2) } })) }];
       const and = st.rows.filter(r => r[2] !== "" && !isNaN(parseFloat(r[2])) && BY_ID[r[0]]);
       if (and.length) q.stats.push({ type: "and", filters: and.map(r => ({ id: r[0], value: { min: parseFloat(r[2]) } })) });
-      open({ query: q, sort: { "statgroup.0": "desc" } });
+      return { query: q, sort: { "statgroup.0": "desc" } };
+    }
+    $("#f-best").onclick = () => {
+      const q = bestQuery();
+      if (!q) { alert("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen."); return; }
+      open(q);
     };
     $("#f-cheap").onclick = () => {
       const rows = st.rows.filter(r => BY_ID[r[0]]);
@@ -205,6 +212,23 @@
         return { id: r[0], value: isNaN(m) ? {} : { min: m } };
       }) }];
       open({ query: q, sort: { price: "asc" } });
+    };
+
+    $("#f-copy").onclick = async () => {
+      const q = bestQuery();
+      if (!q) { alert("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen."); return; }
+      const catLabel = (CATS.flatMap(c => c[1]).find(c => c[0] === st.cat) || [st.cat, st.cat])[1];
+      const lines = st.rows.filter(r => BY_ID[r[0]]).map(r =>
+        `- ${BY_ID[r[0]][0]}: Wichtigkeit ${r[1]}/10` + ((r[2] !== "" && !isNaN(parseFloat(r[2]))) ? `, mindestens ${r[2]}` : ""));
+      const txt = `Claude, such mir bitte die Top 5 nach Preis-Leistung:\n` +
+        `Item-Art: ${catLabel}\nBudget: ${st.budget || "egal"} Divine${st.instant ? " (nur Sofortkauf)" : ""}\nLiga: ${league}\n` +
+        `Werte:\n${lines.join("\n")}\n` +
+        `Sortier überteuerte und unbrauchbare Items aus und begründe deine Auswahl.\nTrade-Suche: ${tradeUrl(q)}`;
+      let ok = false;
+      try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+      $("#f-copied").innerHTML = ok
+        ? "✅ Kopiert! Füg den Text jetzt im Chat mit Claude ein (Strg+V) und schick ihn ab."
+        : `Automatisches Kopieren ging nicht. Markier den Text und kopier ihn von Hand (Strg+A, Strg+C):<br><textarea rows="9" style="width:100%;background:#221e1a;color:#ece4d8;border:1px solid #332d27;border-radius:7px">${esc(txt)}</textarea>`;
     };
 
     budgetHint();
