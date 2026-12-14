@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PoE2 Marktanalyse</title>
+<script src="i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -115,7 +116,12 @@ svg.spark{display:block}
 .tabbar a.tb-crest::before,.tabbar a.tb-crest::after{display:none}
 .tb-small{font-size:11px;letter-spacing:3px;color:#b99a66;text-transform:uppercase}
 .tb-title{font-size:26px;font-weight:700;letter-spacing:2px;background:linear-gradient(180deg,#fff2c9,#e0b764 55%,#9c7434);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-.tabbar a.tb-refresh{font-size:15px;color:#9fd3a8}
+.tabbar a.tb-refresh{display:inline-flex;align-items:center;gap:6px}
+.tabbar a.tb-refresh .ic{display:inline-block;transition:transform .5s}
+.tabbar a.tb-refresh.spin .ic{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tabbar a.tb-lang{font-size:14px;color:#c9b38a;font-family:inherit}
+.tabbar a.tb-lang b{color:#fbe9b8}
 header h1{display:none}
 @media (max-width:760px){.tb-inner{grid-template-columns:1fr}.tabbar a.tb-crest{order:-1;margin:0}.tabbar a{font-size:15px}.tb-side{justify-content:center}}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
@@ -133,7 +139,8 @@ header h1{display:none}
     <a class="tb-crest" href="#markt" data-tab="markt"><span class="tb-small">Path of Exile 2</span><span class="tb-title">Marktanalyse</span></a>
     <div class="tb-side">
       <a href="#finder" data-tab="finder">Item-Finder</a>
-      <a href="#" class="tb-refresh" onclick="location.reload();return false">&#x21bb; Aktualisieren</a>
+      <a href="#" class="tb-refresh" id="refreshBtn" onclick="this.classList.add('spin');location.replace(location.pathname+'?r='+Date.now()+location.hash);return false"><span class="ic">&#x21bb;</span> Aktualisieren</a>
+      <a href="#" class="tb-lang" id="langBtn" onclick="setLang(LANG==='en'?'de':'en');return false">🌐 DE | EN</a>
     </div>
   </div>
 </nav>
@@ -169,7 +176,7 @@ header h1{display:none}
   <div class="filters">
     <input type="search" id="q" placeholder="Suchen … (z. B. divine, idol, hinekora)">
     <div class="seg" id="segGrp">
-      <button data-v="" class="on">Alles</button><button data-v="Börse">Börse</button><button data-v="Uniques">Uniques</button>
+      <button data-v="">Alles</button><button data-v="Börse" class="on">Börse</button><button data-v="Uniques">Uniques</button>
     </div>
     <select id="cat"><option value="">Alle Kategorien</option></select>
     <select id="trend">
@@ -206,7 +213,7 @@ header h1{display:none}
   </table>
   <button class="more" id="more" hidden>Mehr anzeigen</button>
 
-  <div class="note">
+  <div class="note" id="mnote">
     Daten: <a href="https://poe.ninja/poe2/economy" target="_blank" rel="noopener">poe.ninja</a>, stündlich automatisch abgerufen.
     „Handel“ = Handelsvolumen in Divine (Börse) bzw. Anzahl Angebote (Uniques).
     Signale werden automatisch berechnet und sind keine Garantie: <b>Momentum</b> = steigt über 24 Std und 7 Tage,
@@ -219,9 +226,10 @@ header h1{display:none}
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script><script src="empfehlungen.js?v='+Date.now()+'"><\/script><script src="finder.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 (function(){
+  if(window.i18nStatic) i18nStatic();
   const D = window.MARKT_DATEN;
   const $ = s => document.querySelector(s);
-  if(!D || !D.items){ $("#rows").innerHTML = '<tr><td colspan="9" class="empty">Noch keine Daten. Bitte den Workflow „Marktdaten aktualisieren“ einmal starten.</td></tr>'; return; }
+  if(!D || !D.items){ $("#rows").innerHTML = '<tr><td colspan="9" class="empty">'+t("Noch keine Daten. Bitte den Workflow „Marktdaten aktualisieren“ einmal starten.")+'</td></tr>'; return; }
 
   // ---------- Zustand ----------
   const store = {
@@ -229,7 +237,7 @@ header h1{display:none}
     set(k,v){ try{ localStorage.setItem("poe2markt:"+k, JSON.stringify(v)); }catch(e){} }
   };
   const watch = new Set(store.get("watch", []));
-  const st = Object.assign({q:"", grp:"", cat:"", trend:"", tf:"c7", minDiv:"", liquid:true, onlyWatch:false, cur:"auto", sort:"div", dir:-1}, store.get("state", {}));
+  const st = Object.assign({q:"", grp:"Börse", cat:"", trend:"", tf:"c7", minDiv:"", liquid:true, onlyWatch:false, cur:"auto", sort:"liq", dir:-1}, store.get("state2", {}));
   let limit = 100;
 
   const EPD = D.exPerDiv;
@@ -245,12 +253,12 @@ header h1{display:none}
   items.forEach(it => it.sig = signals(it));
   function signals(it){
     const s = [];
-    if(it.low) s.push(["low","wenig Handel"]);
+    if(it.low) s.push(["low",t("wenig Handel")]);
     const c24 = it.c24, c7 = it.c7;
     if(!it.low){
       if((c24!=null ? c24>8 : true) && c7!=null && c7>25 && (c24!=null || c7>60)) s.push(["mom","Momentum"]);
-      if(c7!=null && c7<-40 && c24!=null && c24>5) s.push(["reb","Rebound?"]);
-      if(c7!=null && c7<-60 && (c24==null || c24<0)) s.push(["crash","Absturz"]);
+      if(c7!=null && c7<-40 && c24!=null && c24>5) s.push(["reb",t("Rebound?")]);
+      if(c7!=null && c7<-60 && (c24==null || c24<0)) s.push(["crash",t("Absturz")]);
     }
     return s;
   }
@@ -259,23 +267,23 @@ header h1{display:none}
   $("#league").textContent = D.league;
   const upd = new Date(D.updated);
   const mins = Math.round((Date.now()-upd)/60000);
-  $("#updated").textContent = upd.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}) + (mins<180 ? ` (vor ${mins} Min)` : "");
-  $("#nitems").textContent = items.length.toLocaleString("de-DE") + " Items";
+  $("#updated").textContent = upd.toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"}) + (mins<180 ? " " + t("(vor {0} Min)", mins) : "");
+  $("#nitems").textContent = items.length.toLocaleString(LOC) + " Items";
   $("#epd").textContent = EPD ? fmtNum(EPD) + " Exalted" : "–";
   const RH = D.rateHistory || [];
   if(RH.length > 1){
     const dayAgo = RH.find(r => r[0] >= RH[RH.length-1][0] - 86400) || RH[0];
     const ch = (RH[RH.length-1][1]/dayAgo[1]-1)*100;
-    $("#epdChange").innerHTML = `<span class="${cls(ch)}">${fmtPct(ch)}</span> seit ${RH[RH.length-1][0]-dayAgo[0] >= 80000 ? "24 Std" : "Beginn der Aufzeichnung"}`;
+    $("#epdChange").innerHTML = `<span class="${cls(ch)}">${fmtPct(ch)}</span> ${t("seit")} ${RH[RH.length-1][0]-dayAgo[0] >= 80000 ? t("24 Std") : t("Beginn der Aufzeichnung")}`;
     $("#rateChart").innerHTML = lineSvg(RH.map(r=>r[1]), 150, 46, "var(--gold)");
   }
   if(D.errors && D.errors.length){
-    $("#warnings").innerHTML = `<div class="warn">Einige Kategorien konnten beim letzten Abruf nicht geladen werden: ${D.errors.map(e=>esc(e.split(":")[0])).join(", ")}</div>`;
+    $("#warnings").innerHTML = `<div class="warn">${t("Einige Kategorien konnten beim letzten Abruf nicht geladen werden:")} ${D.errors.map(e=>esc(e.split(":")[0])).join(", ")}</div>`;
   }
 
   // Kategorien
   const cats = [...new Set(items.map(i=>i.cat))].sort((a,b)=>a.localeCompare(b,"de"));
-  $("#cat").insertAdjacentHTML("beforeend", cats.map(c=>`<option>${esc(c)}</option>`).join(""));
+  $("#cat").insertAdjacentHTML("beforeend", cats.map(c=>`<option value="${esc(c)}">${esc(t(c))}</option>`).join(""));
 
   // ---------- Steuerelemente ----------
   function seg(id, key){
@@ -316,7 +324,7 @@ header h1{display:none}
   }
 
   function render(){
-    store.set("state", st);
+    store.set("state2", st);
     const list = filtered();
     const k = st.sort, dir = st.dir;
     list.sort((a,b)=>{
@@ -328,10 +336,10 @@ header h1{display:none}
       th.textContent = th.textContent.replace(/ [▲▼]$/,"");
       if(th.dataset.k===k) th.textContent += dir>0 ? " ▲" : " ▼";
     });
-    $("#count").textContent = list.length.toLocaleString("de-DE") + " Treffer";
+    $("#count").textContent = list.length.toLocaleString(LOC) + " " + t("Treffer");
     const shown = list.slice(0, limit);
     $("#rows").innerHTML = shown.length ? shown.map(row).join("") :
-      '<tr><td colspan="9" class="empty">Keine Treffer – Filter lockern?</td></tr>';
+      '<tr><td colspan="9" class="empty">'+t("Keine Treffer – Filter lockern?")+'</td></tr>';
     $("#more").hidden = list.length <= limit;
     $("#rows").querySelectorAll(".star").forEach(b => b.onclick = () => toggleWatch(b.dataset.id));
     renderCards();
@@ -340,34 +348,34 @@ header h1{display:none}
   function row(it){
     const w = watch.has(it.id);
     return `<tr>
-      <td class="l"><button class="star ${w?"on":""}" data-id="${esc(it.id)}" title="Watchlist">${w?"★":"☆"}</button></td>
+      <td class="l"><button class="star ${w?"on":""}" data-id="${esc(it.id)}" title="${t("Watchlist")}">${w?"★":"☆"}</button></td>
       <td class="l name"><div class="nm">${it.icon?`<img loading="lazy" src="${esc(it.icon)}" alt="">`:""}<div>${esc(it.name)}
         ${it.base_type?`<small>${esc(it.base_type)}</small>`:""}
         <div>${it.sig.map(s=>`<span class="badge b-${s[0]}">${s[1]}</span>`).join("")}</div></div></div></td>
-      <td class="l hide-m">${esc(it.cat)}</td>
+      <td class="l hide-m">${esc(t(it.cat))}</td>
       <td><b>${price(it)}</b></td>
       <td class="${cls(it.c1)}">${fmtPct(it.c1)}</td>
       <td class="${cls(it.c24)}">${fmtPct(it.c24)}</td>
       <td class="${cls(it.c7)}">${fmtPct(it.c7)}</td>
       <td class="hide-m">${it.sp && it.sp.length>1 ? lineSvg(it.sp, 90, 24, (it.c7||0)>=0?"var(--up)":"var(--down)") : ""}</td>
-      <td class="hide-m flat">${it.liq==null?"–":(it.grp==="Uniques"? it.liq+" Angeb." : fmtNum(it.liq)+" Div")}</td>
+      <td class="hide-m flat">${it.liq==null?"–":(it.grp==="Uniques"? it.liq+" "+t("Angeb.") : fmtNum(it.liq)+" Div")}</td>
     </tr>`;
   }
 
   const MIN_CARD = 0.02; // Top-Listen: Kleinkram unter ~0,02 Div ausblenden
   function renderCards(){
     const tf = st.tf;
-    const lbl = {c1:"(1 Std)", c24:"(24 Std)", c7:"(7 Tage)"}[tf];
+    const lbl = t({c1:"(1 Std)", c24:"(24 Std)", c7:"(7 Tage)"}[tf]);
     $("#lblUp").textContent = lbl; $("#lblDown").textContent = lbl;
     const base = items.filter(i => !i.low && (i.div||0) >= MIN_CARD && i[tf]!=null && (!st.grp || i.grp===st.grp) && (!st.cat || i.cat===st.cat));
     const li = it => `<li data-id="${esc(it.id)}"><span class="n">${esc(it.name)}</span><span><span class="flat">${price(it)}</span> &nbsp;<b class="${cls(it[tf])}">${fmtPct(it[tf])}</b></span></li>`;
-    const none = '<li class="flat">Noch keine Daten für diesen Zeitraum</li>';
+    const none = '<li class="flat">'+t("Noch keine Daten für diesen Zeitraum")+'</li>';
     const up = [...base].sort((a,b)=>b[tf]-a[tf]).filter(i=>i[tf]>0).slice(0,6);
     const dn = [...base].sort((a,b)=>a[tf]-b[tf]).filter(i=>i[tf]<0).slice(0,6);
     const mom = items.filter(i=>i.sig.some(s=>s[0]==="mom") && (i.div||0) >= MIN_CARD && (!st.grp || i.grp===st.grp)).sort((a,b)=>(b.c7||0)-(a.c7||0)).slice(0,6);
     $("#topUp").innerHTML = up.map(li).join("") || none;
     $("#topDown").innerHTML = dn.map(li).join("") || none;
-    $("#topMom").innerHTML = mom.map(it=>`<li data-id="${esc(it.id)}"><span class="n">${esc(it.name)}</span><span><span class="flat">${price(it)}</span> &nbsp;<b class="up">${fmtPct(it.c7)}</b></span></li>`).join("") || '<li class="flat">Aktuell keine klaren Signale</li>';
+    $("#topMom").innerHTML = mom.map(it=>`<li data-id="${esc(it.id)}"><span class="n">${esc(it.name)}</span><span><span class="flat">${price(it)}</span> &nbsp;<b class="up">${fmtPct(it.c7)}</b></span></li>`).join("") || '<li class="flat">'+t("Aktuell keine klaren Signale")+'</li>';
     document.querySelectorAll(".card li[data-id]").forEach(l => l.onclick = () => {
       const it = items.find(i=>i.id===l.dataset.id); if(!it) return;
       st.q = it.name; $("#q").value = it.name; st.trend=""; $("#trend").value=""; st.liquid=false; $("#liquid").checked=false; render();
@@ -387,9 +395,9 @@ header h1{display:none}
     if(v==null) return "–";
     const a = Math.abs(v);
     const d = a>=100 ? 0 : a>=10 ? 1 : a>=1 ? 2 : a>=0.1 ? 2 : 3;
-    return v.toLocaleString("de-DE",{minimumFractionDigits:0, maximumFractionDigits:d});
+    return v.toLocaleString(LOC,{minimumFractionDigits:0, maximumFractionDigits:d});
   }
-  function fmtPct(v){ if(v==null) return "–"; const s = v>0?"+":""; return s + v.toLocaleString("de-DE",{maximumFractionDigits: Math.abs(v)>=100?0:1}) + " %"; }
+  function fmtPct(v){ if(v==null) return "–"; const s = v>0?"+":""; return s + v.toLocaleString(LOC,{maximumFractionDigits: Math.abs(v)>=100?0:1}) + " %"; }
   function cls(v){ return v==null ? "flat" : v>0.5 ? "up" : v<-0.5 ? "down" : "flat"; }
   function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function lineSvg(pts, w, h, color){
@@ -408,20 +416,20 @@ header h1{display:none}
       const pr = r.prognose; if(!pr) return "";
       const base = r.preisEx || r.preisDiv, u = r.preisEx ? " Ex" : " Div";
       const z = v => fmtNum(base*(1+v/100));
-      const ziel = (!pr.ohneZiel && base) ? ` <span class="flat">→ ca. ${z(pr.von)}–${z(pr.bis)}${u}</span>` : "";
-      return `<div class="reco-f">Prognose (${esc(pr.zeitraum||"")}): <b class="${cls((pr.von+pr.bis)/2)}">${fmtPct(pr.von)} bis ${fmtPct(pr.bis)}</b>${ziel}</div>`;
+      const ziel = (!pr.ohneZiel && base) ? ` <span class="flat">→ ${t("ca.")} ${z(pr.von)}–${z(pr.bis)}${u}</span>` : "";
+      return `<div class="reco-f">${t("Prognose")} (${esc(t(pr.zeitraum||""))}): <b class="${cls((pr.von+pr.bis)/2)}">${fmtPct(pr.von)} ${t("bis")} ${fmtPct(pr.bis)}</b>${ziel}</div>`;
     };
-    const AK = {kaufen:["Kaufen","up"], halten:["Halten","flat"], verkaufen:["Verkaufen","down"], spekulativ:["Spekulativ","reb"]};
-    const AK2 = {kaufen:["Geheimtipp","gold"], spekulativ:["Geheimtipp · spekulativ","reb"]};
+    const AK = {kaufen:[t("Kaufen"),"up"], halten:[t("Halten"),"flat"], verkaufen:[t("Verkaufen"),"down"], spekulativ:[t("Spekulativ"),"reb"]};
+    const AK2 = {kaufen:[t("Geheimtipp"),"gold"], spekulativ:[t("Geheimtipp · spekulativ"),"reb"]};
     const cardHtml = r => {
       const it = byName[(r.name||"").toLowerCase()];
       const ch = (it && r.preisEx && it.ex) ? (it.ex/r.preisEx-1)*100 : null;
       const a = AK2[r.aktion] || AK2.kaufen;
-      const akt = it ? `<div class="reco-p">Aktuell: <b>${fmtNum(it.ex)} Ex</b> ${ch!=null ? `<span class="${cls(ch)}">(${fmtPct(ch)} seit Tipp)</span>` : ""}</div>` : "";
-      return `<div class="reco reco-secret"><div class="reco-top"><span class="tag t-${a[1]}">${esc(a[0])}</span><b class="${it?"reco-n":""}" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">Risiko: ${esc(r.risiko||"\u2013")}</span></div>${akt}${progLine(r)}<div class="reco-w">${esc(r.warum)}</div></div>`;
+      const akt = it ? `<div class="reco-p">${t("Aktuell")}: <b>${fmtNum(it.ex)} Ex</b> ${ch!=null ? `<span class="${cls(ch)}">(${fmtPct(ch)} ${t("seit Tipp")})</span>` : ""}</div>` : "";
+      return `<div class="reco reco-secret"><div class="reco-top"><span class="tag t-${a[1]}">${esc(a[0])}</span><b class="${it?"reco-n":""}" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">${t("Risiko")}: ${esc(t(r.risiko||"\u2013"))}</span></div>${akt}${progLine(r)}<div class="reco-w">${esc(L(r,"warum"))}</div></div>`;
     };
-    box.innerHTML = `<div class="reco-head"><h2>💡 Claudes Empfehlungen</h2><span class="flat">Stand: ${esc(E.stand)}</span></div>
-      ${E.intro ? `<p class="reco-intro">${esc(E.intro)}</p>` : ""}
+    box.innerHTML = `<div class="reco-head"><h2>💡 ${t("Claudes Empfehlungen")}</h2><span class="flat">${t("Stand")}: ${esc(L(E,"stand"))}</span></div>
+      ${E.intro ? `<p class="reco-intro">${esc(L(E,"intro"))}</p>` : ""}
       <div class="reco-grid">${E.items.map(r => {
         const it = byName[r.name.toLowerCase()];
         let ch = null;
@@ -429,13 +437,13 @@ header h1{display:none}
         else if(it && r.preisDiv && it.div) ch = (it.div/r.preisDiv-1)*100;
         const a = AK[r.aktion] || [r.aktion, "flat"];
         const p = it ? (r.preisEx ? fmtNum(it.ex)+" Ex" : price(it)) : "–";
-        return `<div class="reco"><div class="reco-top"><span class="tag t-${a[1]}">${esc(a[0])}</span><b class="reco-n" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">Risiko: ${esc(r.risiko||"–")}</span></div>
-          <div class="reco-p">Aktuell: <b>${p}</b> ${ch!=null ? `<span class="${cls(ch)}">(${fmtPct(ch)} seit Empfehlung)</span>` : ""}</div>
+        return `<div class="reco"><div class="reco-top"><span class="tag t-${a[1]}">${esc(a[0])}</span><b class="reco-n" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">${t("Risiko")}: ${esc(t(r.risiko||"–"))}</span></div>
+          <div class="reco-p">${t("Aktuell")}: <b>${p}</b> ${ch!=null ? `<span class="${cls(ch)}">(${fmtPct(ch)} ${t("seit Empfehlung")})</span>` : ""}</div>
           ${progLine(r)}
-          <div class="reco-w">${esc(r.warum)}</div></div>`;
+          <div class="reco-w">${esc(L(r,"warum"))}</div></div>`;
       }).join("")}</div>
-      ${(E.geheimtipps && E.geheimtipps.length) ? `<h3 class="reco-sub">🤫 Geheimtipps \u2013 Low Budget (unter 1 Divine)</h3>${E.geheimIntro ? `<p class="reco-intro flat">${esc(E.geheimIntro)}</p>` : ""}<div class="reco-grid">${E.geheimtipps.map(cardHtml).join("")}</div>` : ""}
-      ${E.hinweis ? `<p class="flat reco-intro" style="margin:12px 0 0;font-size:12px">${esc(E.hinweis)}</p>` : ""}`;
+      ${(E.geheimtipps && E.geheimtipps.length) ? `<h3 class="reco-sub">🤫 ${t("Geheimtipps \u2013 Low Budget (unter 1 Divine)")}</h3>${E.geheimIntro ? `<p class="reco-intro flat">${esc(L(E,"geheimIntro"))}</p>` : ""}<div class="reco-grid">${E.geheimtipps.map(cardHtml).join("")}</div>` : ""}
+      ${E.hinweis ? `<p class="flat reco-intro" style="margin:12px 0 0;font-size:12px">${esc(L(E,"hinweis"))}</p>` : ""}`;
     box.hidden = false;
     box.querySelectorAll(".reco-n").forEach(n => n.onclick = () => {
       st.q = n.dataset.n; $("#q").value = n.dataset.n; st.liquid = false; $("#liquid").checked = false; st.trend = ""; $("#trend").value = ""; render();
@@ -448,19 +456,20 @@ header h1{display:none}
     const A = D.auto, box = $("#auto");
     if(!A || !box) return;
     const groups = [["kaufen","📈 Kaufsignale","up","Kaufen"],["budget","🪙 Low-Budget-Signale (unter 1 Div)","gold","Low Budget"],["rebound","🔄 Rebound-Kandidaten","reb","Rebound?"],["verkaufen","🔥 \u00dcberhitzt \u2013 Verkaufen","down","Verkaufen"]];
+    groups.forEach(g => { g[1] = t(g[1]); g[3] = t(g[3]); });
     const card = (r, g) => {
       const pr = r.prognose || {};
       const mid = ((pr.von||0)+(pr.bis||0))/2;
       const p = (r.div!=null && r.div < 1 && r.ex) ? fmtNum(r.ex)+" Ex" : fmtNum(r.div)+" Div";
-      return `<div class="reco"><div class="reco-top"><span class="tag t-${g[2]}">${g[3]}</span><b class="reco-n" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">${esc(r.cat)}</span></div>
-        <div class="reco-p">Aktuell: <b>${p}</b> \u00b7 7 Tage: <span class="${cls(r.c7)}">${fmtPct(r.c7)}</span>${r.c24!=null ? ` \u00b7 24 Std: <span class="${cls(r.c24)}">${fmtPct(r.c24)}</span>` : ""}</div>
-        <div class="reco-f">Prognose (${esc(pr.zeitraum||"")}): <b class="${cls(mid)}">${fmtPct(pr.von)} bis ${fmtPct(pr.bis)}</b></div>
-        <div class="reco-w">${esc(r.warum)}</div></div>`;
+      return `<div class="reco"><div class="reco-top"><span class="tag t-${g[2]}">${g[3]}</span><b class="reco-n" data-n="${esc(r.name)}">${esc(r.name)}</b><span class="risk">${esc(t(r.cat))}</span></div>
+        <div class="reco-p">${t("Aktuell")}: <b>${p}</b> \u00b7 ${t("7 Tage")}: <span class="${cls(r.c7)}">${fmtPct(r.c7)}</span>${r.c24!=null ? ` \u00b7 ${t("24 Std")}: <span class="${cls(r.c24)}">${fmtPct(r.c24)}</span>` : ""}</div>
+        <div class="reco-f">${t("Prognose")} (${esc(t(pr.zeitraum||""))}): <b class="${cls(mid)}">${fmtPct(pr.von)} ${t("bis")} ${fmtPct(pr.bis)}</b></div>
+        <div class="reco-w">${esc(L(r,"warum"))}</div></div>`;
     };
     const html = groups.filter(g => (A[g[0]]||[]).length).map(g => `<h3 class="reco-sub">${g[1]}</h3><div class="reco-grid">${A[g[0]].map(r => card(r, g)).join("")}</div>`).join("");
     if(!html) return;
-    box.innerHTML = `<div class="reco-head"><h2>🤖 Automatische Signale</h2><span class="flat">jede Stunde neu berechnet \u00b7 Stand: ${esc(upd.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}))}</span></div>
-      <p class="reco-intro">Diese Signale berechnet das Programm jede Stunde aus den Marktdaten, nach festen Regeln: Trend, Handelsvolumen, \u00dcberhitzung. Sie erg\u00e4nzen meine Empfehlungen oben, kennen aber keine Meta oder Builds.</p>${html}`;
+    box.innerHTML = `<div class="reco-head"><h2>🤖 ${t("Automatische Signale")}</h2><span class="flat">${t("jede Stunde neu berechnet")} \u00b7 ${t("Stand")}: ${esc(upd.toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"}))}</span></div>
+      <p class="reco-intro">${t("Diese Signale berechnet das Programm jede Stunde aus den Marktdaten, nach festen Regeln: Trend, Handelsvolumen, Überhitzung. Sie ergänzen meine Empfehlungen oben, kennen aber keine Meta oder Builds.")}</p>${html}`;
     box.hidden = false;
     box.querySelectorAll(".reco-n").forEach(n => n.onclick = () => {
       st.q = n.dataset.n; $("#q").value = n.dataset.n; st.liquid = false; $("#liquid").checked = false; st.trend = ""; $("#trend").value = ""; render();
@@ -473,6 +482,8 @@ header h1{display:none}
 </script>
 <script>
 (function(){
+  const rb = document.getElementById("refreshBtn");
+  if(rb && window.LANG === "en") rb.lastChild.nodeValue = " Refresh";
   const links = [...document.querySelectorAll(".tabbar a[data-tab]")];
   function show(t){
     if(!document.querySelector('.tab-pane[data-pane="'+t+'"]')) t = "markt";
