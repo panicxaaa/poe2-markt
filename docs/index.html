@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE2 Marktanalyse</title>
+<style>
+:root{
+  --bg:#0f0d0b; --panel:#1a1714; --panel2:#221e1a; --line:#332d27;
+  --text:#ece4d8; --muted:#9c9286; --gold:#d6a85a; --gold2:#f0c57a;
+  --up:#5fbf7a; --down:#e06a5a; --blue:#7fa8d8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--gold2)}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:18px;align-items:stretch;justify-content:space-between;margin-bottom:18px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.5px;color:var(--gold2);margin:0 0 4px;font-size:28px}
+.sub{color:var(--muted)}
+.sub b{color:var(--text);font-weight:600}
+.rate{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:300px;display:flex;gap:14px;align-items:center}
+.rate .big{font-size:22px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.rate .lbl{color:var(--muted);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600}
+.card ol{margin:0;padding:0;list-style:none}
+.card li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}
+.card li:first-child{border-top:0}
+.card li span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card li:hover span.n{color:var(--gold2)}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.filters input,.filters select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit}
+.filters input[type=search]{min-width:220px;flex:1}
+.filters input[type=number]{width:90px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{background:var(--panel2);color:var(--muted);border:0;padding:7px 11px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--gold);color:#1a1208;font-weight:600}
+label.chk{display:inline-flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer;user-select:none}
+.count{color:var(--muted);margin-left:auto}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.6px;cursor:pointer;user-select:none;position:sticky;top:54px;background:var(--bg)}
+th:hover{color:var(--text)}
+th.l,td.l{text-align:left}
+td.name{white-space:normal;min-width:200px}
+td.name .nm{display:flex;align-items:center;gap:8px}
+td.name img{width:26px;height:26px;object-fit:contain}
+td.name small{color:var(--muted);display:block}
+tr:hover td{background:var(--panel)}
+.star{cursor:pointer;color:#4a4239;font-size:17px;background:none;border:0;padding:0}
+.star.on{color:var(--gold2)}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;margin:2px 4px 0 0;border:1px solid}
+.b-mom{color:var(--up);border-color:#2f5d3b}
+.b-reb{color:var(--blue);border-color:#33475f}
+.b-low{color:var(--muted);border-color:var(--line)}
+.b-crash{color:var(--down);border-color:#5d332e}
+.more{display:block;margin:16px auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 18px;cursor:pointer;font:inherit}
+.note{color:var(--muted);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+.warn{background:#2a1d12;border:1px solid #5a3d1d;color:#f0c57a;padding:10px 14px;border-radius:8px;margin-bottom:14px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+svg.spark{display:block}
+@media (max-width:760px){ .hide-m{display:none} th{top:0;position:static} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>PoE2 Marktanalyse</h1>
+      <div class="sub">Liga: <b id="league">–</b> · Stand: <b id="updated">–</b> · <span id="nitems"></span></div>
+    </div>
+    <div class="rate">
+      <div>
+        <div class="lbl">1 Divine Orb =</div>
+        <div class="big" id="epd">–</div>
+        <div class="lbl" id="epdChange"></div>
+      </div>
+      <div id="rateChart"></div>
+    </div>
+  </header>
+
+  <div id="warnings"></div>
+
+  <section class="cards">
+    <div class="card"><h3>📈 Steigt am stärksten <span id="lblUp"></span></h3><ol id="topUp"></ol></div>
+    <div class="card"><h3>📉 Fällt am stärksten <span id="lblDown"></span></h3><ol id="topDown"></ol></div>
+    <div class="card"><h3>🔥 Momentum-Signale</h3><ol id="topMom"></ol></div>
+  </section>
+
+  <div class="filters">
+    <input type="search" id="q" placeholder="Suchen … (z. B. divine, idol, hinekora)">
+    <div class="seg" id="segGrp">
+      <button data-v="" class="on">Alles</button><button data-v="Börse">Börse</button><button data-v="Uniques">Uniques</button>
+    </div>
+    <select id="cat"><option value="">Alle Kategorien</option></select>
+    <select id="trend">
+      <option value="">Jeder Trend</option>
+      <option value="up">Nur steigend</option>
+      <option value="down">Nur fallend</option>
+      <option value="sig">Nur mit Signal</option>
+    </select>
+    <div class="seg" id="segTf" title="Zeitraum für Trend, Top-Listen und Sortierung">
+      <button data-v="c1">1 Std</button><button data-v="c24">24 Std</button><button data-v="c7" class="on">7 Tage</button>
+    </div>
+    <input type="number" id="minDiv" step="0.01" min="0" placeholder="Min. Div" title="Mindestpreis in Divine">
+    <label class="chk"><input type="checkbox" id="liquid" checked> nur aktiv gehandelt</label>
+    <label class="chk"><input type="checkbox" id="onlyWatch"> ★ nur Watchlist</label>
+    <div class="seg" id="segCur" title="Preise anzeigen in">
+      <button data-v="auto" class="on">Auto</button><button data-v="div">Div</button><button data-v="ex">Ex</button>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+
+  <table>
+    <thead><tr>
+      <th class="l" style="width:28px"></th>
+      <th class="l" data-k="name">Item</th>
+      <th class="l hide-m" data-k="cat">Kategorie</th>
+      <th data-k="div">Preis</th>
+      <th data-k="c1">1 Std</th>
+      <th data-k="c24">24 Std</th>
+      <th data-k="c7">7 Tage</th>
+      <th class="hide-m">Verlauf</th>
+      <th class="hide-m" data-k="liq">Handel</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button class="more" id="more" hidden>Mehr anzeigen</button>
+
+  <div class="note">
+    Daten: <a href="https://poe.ninja/poe2/economy" target="_blank" rel="noopener">poe.ninja</a>, stündlich automatisch abgerufen.
+    „Handel“ = Handelsvolumen in Divine (Börse) bzw. Anzahl Angebote (Uniques).
+    Signale werden automatisch berechnet und sind keine Garantie: <b>Momentum</b> = steigt über 24 Std und 7 Tage,
+    <b>Rebound?</b> = nach starkem Absturz wieder leicht steigend, <b>Absturz</b> = fällt stark, <b>wenig Handel</b> = Preis unzuverlässig.
+    1-Std- und 24-Std-Werte erscheinen, sobald genug eigene Historie gesammelt ist.
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  const D = window.MARKT_DATEN;
+  const $ = s => document.querySelector(s);
+  if(!D || !D.items){ $("#rows").innerHTML = '<tr><td colspan="9" class="empty">Noch keine Daten. Bitte den Workflow „Marktdaten aktualisieren“ einmal starten.</td></tr>'; return; }
+
+  // ---------- Zustand ----------
+  const store = {
+    get(k,d){ try{ const v = localStorage.getItem("poe2markt:"+k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
+    set(k,v){ try{ localStorage.setItem("poe2markt:"+k, JSON.stringify(v)); }catch(e){} }
+  };
+  const watch = new Set(store.get("watch", []));
+  const st = Object.assign({q:"", grp:"", cat:"", trend:"", tf:"c7", minDiv:"", liquid:true, onlyWatch:false, cur:"auto", sort:"div", dir:-1}, store.get("state", {}));
+  let limit = 100;
+
+  const EPD = D.exPerDiv;
+  const items = D.items.map(it => {
+    const liq = it.grp === "Uniques" ? (it.listings ?? null) : (it.vol ?? null);
+    const ex = it.ex ?? (it.div!=null && EPD ? it.div*EPD : null);
+    return Object.assign({}, it, {ex, liq, low: isLow(it, liq)});
+  });
+  function isLow(it, liq){
+    if(liq==null) return false;
+    return it.grp === "Uniques" ? liq < 5 : liq < 2;   // <5 Angebote bzw. <2 Div Tagesvolumen
+  }
+  items.forEach(it => it.sig = signals(it));
+  function signals(it){
+    const s = [];
+    if(it.low) s.push(["low","wenig Handel"]);
+    const c24 = it.c24, c7 = it.c7;
+    if(!it.low){
+      if((c24!=null ? c24>8 : true) && c7!=null && c7>25 && (c24!=null || c7>60)) s.push(["mom","Momentum"]);
+      if(c7!=null && c7<-40 && c24!=null && c24>5) s.push(["reb","Rebound?"]);
+      if(c7!=null && c7<-60 && (c24==null || c24<0)) s.push(["crash","Absturz"]);
+    }
+    return s;
+  }
+
+  // ---------- Kopfbereich ----------
+  $("#league").textContent = D.league;
+  const upd = new Date(D.updated);
+  const mins = Math.round((Date.now()-upd)/60000);
+  $("#updated").textContent = upd.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}) + (mins<180 ? ` (vor ${mins} Min)` : "");
+  $("#nitems").textContent = items.length.toLocaleString("de-DE") + " Items";
+  $("#epd").textContent = EPD ? fmtNum(EPD) + " Exalted" : "–";
+  const RH = D.rateHistory || [];
+  if(RH.length > 1){
+    const dayAgo = RH.find(r => r[0] >= RH[RH.length-1][0] - 86400) || RH[0];
+    const ch = (RH[RH.length-1][1]/dayAgo[1]-1)*100;
+    $("#epdChange").innerHTML = `<span class="${cls(ch)}">${fmtPct(ch)}</span> seit ${RH[RH.length-1][0]-dayAgo[0] >= 80000 ? "24 Std" : "Beginn der Aufzeichnung"}`;
+    $("#rateChart").innerHTML = lineSvg(RH.map(r=>r[1]), 150, 46, "var(--gold)");
+  }
+  if(D.errors && D.errors.length){
+    $("#warnings").innerHTML = `<div class="warn">Einige Kategorien konnten beim letzten Abruf nicht geladen werden: ${D.errors.map(e=>esc(e.split(":")[0])).join(", ")}</div>`;
+  }
+
+  // Kategorien
+  const cats = [...new Set(items.map(i=>i.cat))].sort((a,b)=>a.localeCompare(b,"de"));
+  $("#cat").insertAdjacentHTML("beforeend", cats.map(c=>`<option>${esc(c)}</option>`).join(""));
+
+  // ---------- Steuerelemente ----------
+  function seg(id, key){
+    const el = $(id);
+    el.querySelectorAll("button").forEach(b=>{
+      b.classList.toggle("on", b.dataset.v === st[key]);
+      b.onclick = () => { st[key] = b.dataset.v; el.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b)); render(); };
+    });
+  }
+  seg("#segGrp","grp"); seg("#segTf","tf"); seg("#segCur","cur");
+  const bind = (id,key,prop="value",ev="input") => { const el=$(id); el[prop]=st[key]; el.addEventListener(ev,()=>{ st[key]=el[prop]; limit=100; render(); }); };
+  bind("#q","q"); bind("#cat","cat","value","change"); bind("#trend","trend","value","change");
+  bind("#minDiv","minDiv"); bind("#liquid","liquid","checked","change"); bind("#onlyWatch","onlyWatch","checked","change");
+  document.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
+    const k = th.dataset.k;
+    if(st.sort === k) st.dir *= -1; else { st.sort = k; st.dir = (k==="name"||k==="cat") ? 1 : -1; }
+    render();
+  });
+  $("#more").onclick = () => { limit += 200; render(); };
+
+  // ---------- Darstellung ----------
+  function filtered(){
+    const q = st.q.trim().toLowerCase();
+    const minDiv = parseFloat(st.minDiv);
+    return items.filter(it => {
+      if(st.grp && it.grp !== st.grp) return false;
+      if(st.cat && it.cat !== st.cat) return false;
+      if(st.onlyWatch && !watch.has(it.id)) return false;
+      if(st.liquid && it.low) return false;
+      if(!isNaN(minDiv) && (it.div==null || it.div < minDiv)) return false;
+      const c = it[st.tf];
+      if(st.trend==="up" && !(c>0)) return false;
+      if(st.trend==="down" && !(c<0)) return false;
+      if(st.trend==="sig" && !it.sig.some(s=>s[0]!=="low")) return false;
+      if(q && !(it.name.toLowerCase().includes(q) || (it.base_type||"").toLowerCase().includes(q) || it.cat.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+
+  function render(){
+    store.set("state", st);
+    const list = filtered();
+    const k = st.sort, dir = st.dir;
+    list.sort((a,b)=>{
+      const x=a[k], y=b[k];
+      if(x==null && y==null) return 0; if(x==null) return 1; if(y==null) return -1;
+      return (typeof x === "string" ? x.localeCompare(y,"de") : x - y) * dir;
+    });
+    document.querySelectorAll("th[data-k]").forEach(th=>{
+      th.textContent = th.textContent.replace(/ [▲▼]$/,"");
+      if(th.dataset.k===k) th.textContent += dir>0 ? " ▲" : " ▼";
+    });
+    $("#count").textContent = list.length.toLocaleString("de-DE") + " Treffer";
+    const shown = list.slice(0, limit);
+    $("#rows").innerHTML = shown.length ? shown.map(row).join("") :
+      '<tr><td colspan="9" class="empty">Keine Treffer – Filter lockern?</td></tr>';
+    $("#more").hidden = list.length <= limit;
+    $("#rows").querySelectorAll(".star").forEach(b => b.onclick = () => toggleWatch(b.dataset.id));
+    renderCards();
+  }
+
+  function row(it){
+    const w = watch.has(it.id);
+    return `<tr>
+      <td class="l"><button class="star ${w?"on":""}" data-id="${esc(it.id)}" title="Watchlist">${w?"★":"☆"}</button></td>
+      <td class="l name"><div class="nm">${it.icon?`<img loading="lazy" src="${esc(it.icon)}" alt="">`:""}<div>${esc(it.name)}
+        ${it.base_type?`<small>${esc(it.base_type)}</small>`:""}
+        <div>${it.sig.map(s=>`<span class="badge b-${s[0]}">${s[1]}</span>`).join("")}</div></div></div></td>
+      <td class="l hide-m">${esc(it.cat)}</td>
+      <td><b>${price(it)}</b></td>
+      <td class="${cls(it.c1)}">${fmtPct(it.c1)}</td>
+      <td class="${cls(it.c24)}">${fmtPct(it.c24)}</td>
+      <td class="${cls(it.c7)}">${fmtPct(it.c7)}</td>
+      <td class="hide-m">${it.sp && it.sp.length>1 ? lineSvg(it.sp, 90, 24, (it.c7||0)>=0?"var(--up)":"var(--down)") : ""}</td>
+      <td class="hide-m flat">${it.liq==null?"–":(it.grp==="Uniques"? it.liq+" Angeb." : fmtNum(it.liq)+" Div")}</td>
+    </tr>`;
+  }
+
+  function renderCards(){
+    const tf = st.tf;
+    const lbl = {c1:"(1 Std)", c24:"(24 Std)", c7:"(7 Tage)"}[tf];
+    $("#lblUp").textContent = lbl; $("#lblDown").textContent = lbl;
+    const base = items.filter(i => !i.low && i[tf]!=null && (!st.grp || i.grp===st.grp) && (!st.cat || i.cat===st.cat));
+    const li = it => `<li data-id="${esc(it.id)}"><span class="n">${esc(it.name)}</span><span><span class="flat">${price(it)}</span> &nbsp;<b class="${cls(it[tf])}">${fmtPct(it[tf])}</b></span></li>`;
+    const none = '<li class="flat">Noch keine Daten für diesen Zeitraum</li>';
+    const up = [...base].sort((a,b)=>b[tf]-a[tf]).filter(i=>i[tf]>0).slice(0,6);
+    const dn = [...base].sort((a,b)=>a[tf]-b[tf]).filter(i=>i[tf]<0).slice(0,6);
+    const mom = items.filter(i=>i.sig.some(s=>s[0]==="mom") && (!st.grp || i.grp===st.grp)).sort((a,b)=>(b.c7||0)-(a.c7||0)).slice(0,6);
+    $("#topUp").innerHTML = up.map(li).join("") || none;
+    $("#topDown").innerHTML = dn.map(li).join("") || none;
+    $("#topMom").innerHTML = mom.map(it=>`<li data-id="${esc(it.id)}"><span class="n">${esc(it.name)}</span><span><span class="flat">${price(it)}</span> &nbsp;<b class="up">${fmtPct(it.c7)}</b></span></li>`).join("") || '<li class="flat">Aktuell keine klaren Signale</li>';
+    document.querySelectorAll(".card li[data-id]").forEach(l => l.onclick = () => {
+      const it = items.find(i=>i.id===l.dataset.id); if(!it) return;
+      st.q = it.name; $("#q").value = it.name; st.trend=""; $("#trend").value=""; st.liquid=false; $("#liquid").checked=false; render();
+      window.scrollTo({top: document.querySelector(".filters").offsetTop, behavior:"smooth"});
+    });
+  }
+
+  function toggleWatch(id){ watch.has(id) ? watch.delete(id) : watch.add(id); store.set("watch",[...watch]); render(); }
+
+  // ---------- Helfer ----------
+  function price(it){
+    const mode = st.cur;
+    if(mode==="ex" || (mode==="auto" && it.div!=null && it.div < 1 && it.ex!=null)) return it.ex!=null ? fmtNum(it.ex)+" Ex" : "–";
+    return it.div!=null ? fmtNum(it.div)+" Div" : "–";
+  }
+  function fmtNum(v){
+    if(v==null) return "–";
+    const a = Math.abs(v);
+    const d = a>=100 ? 0 : a>=10 ? 1 : a>=1 ? 2 : a>=0.1 ? 2 : 3;
+    return v.toLocaleString("de-DE",{minimumFractionDigits:0, maximumFractionDigits:d});
+  }
+  function fmtPct(v){ if(v==null) return "–"; const s = v>0?"+":""; return s + v.toLocaleString("de-DE",{maximumFractionDigits: Math.abs(v)>=100?0:1}) + " %"; }
+  function cls(v){ return v==null ? "flat" : v>0.5 ? "up" : v<-0.5 ? "down" : "flat"; }
+  function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function lineSvg(pts, w, h, color){
+    const min = Math.min(...pts), max = Math.max(...pts), r = (max-min)||1;
+    const p = pts.map((v,i)=>`${(i/(pts.length-1)*(w-2)+1).toFixed(1)},${(h-2-(v-min)/r*(h-4)).toFixed(1)}`).join(" ");
+    return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" points="${p}"/></svg>`;
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
