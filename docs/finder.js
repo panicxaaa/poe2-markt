@@ -211,16 +211,18 @@
       <button class="f-btn f-add" id="f-add">${t("+ Wert hinzufügen")}</button>
       <div class="f-actions">
         <button class="f-btn f-main" id="f-best">${t("🏆 Beste Preis-Leistung suchen")}</button>
+        <button class="f-btn" id="f-strong">${t("💪 Stärkste Items im Budget")}</button>
         <button class="f-btn" id="f-cheap">${t("💰 Günstigste mit Mindestwerten")}</button>
         <button class="f-btn f-claude" id="f-copy">${t("📋 Anfrage für Claude kopieren (Top 5 mit Begründung)")}</button>
       </div>
+      <div id="f-guide"></div>
       <div id="f-copied" class="f-help"></div>
-      <div class="f-paste">
-        <h3 class="reco-sub">${t("📥 Ergebnisse auswerten – Top 5")}</h3>
+      <details class="f-paste">
+        <summary class="reco-sub" style="cursor:pointer">${t("📥 Ergebnisse auswerten – Top 5")}</summary>
         <p class="flat f-help" style="margin:0 0 8px">${t("PASTE_HELP")}</p>
         <textarea id="f-in" rows="3" placeholder="${t("Hier den kopierten Text der Trade-Seite einfügen (Strg+V) …")}"></textarea>
         <div id="f-out"></div>
-      </div>
+      </details>
       <p class="flat f-help">${t("RANK_HELP")}</p>`;
 
     const $ = s => box.querySelector(s);
@@ -287,9 +289,24 @@
       if (and.length) q.stats.push({ type: "and", filters: and.map(r => ({ id: r[0], value: { min: parseFloat(r[2]) } })) });
       return { query: q, sort: { "statgroup.0": "desc" } };
     }
+    function guide(kind) {
+      const minPts = (() => { const q = bestQuery(); return q ? q.query.stats[0].value.min : 0; })();
+      const html = kind === "best"
+        ? t("GUIDE_BEST", minPts)
+        : t("GUIDE_STRONG");
+      $("#f-guide").innerHTML = `<div class="f-guide">${html}</div>`;
+    }
     $("#f-best").onclick = () => {
       const q = bestQuery();
       if (!q) { alert(t("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen.")); return; }
+      q.sort = { price: "asc" };
+      guide("best");
+      open(q);
+    };
+    $("#f-strong").onclick = () => {
+      const q = bestQuery();
+      if (!q) { alert(t("Bitte mindestens einen Wert mit Wichtigkeit über 0 wählen.")); return; }
+      guide("strong");
       open(q);
     };
     $("#f-cheap").onclick = () => {
