@@ -276,16 +276,17 @@ svg.spark{display:block}
     </tr>`;
   }
 
+  const MIN_CARD = 0.02; // Top-Listen: Kleinkram unter ~0,02 Div ausblenden
   function renderCards(){
     const tf = st.tf;
     const lbl = {c1:"(1 Std)", c24:"(24 Std)", c7:"(7 Tage)"}[tf];
     $("#lblUp").textContent = lbl; $("#lblDown").textContent = lbl;
-    const base = items.filter(i => !i.low && i[tf]!=null && (!st.grp || i.grp===st.grp) && (!st.cat || i.cat===st.cat));
+    const base = items.filter(i => !i.low && (i.div||0) >= MIN_CARD && i[tf]!=null && (!st.grp || i.grp===st.grp) && (!st.cat || i.cat===st.cat));
     const li = it => `<li data-id="${esc(it.id)}"><span class="n">${esc(it.name)}</span><span><span class="flat">${price(it)}</span> &nbsp;<b class="${cls(it[tf])}">${fmtPct(it[tf])}</b></span></li>`;
     const none = '<li class="flat">Noch keine Daten für diesen Zeitraum</li>';
     const up = [...base].sort((a,b)=>b[tf]-a[tf]).filter(i=>i[tf]>0).slice(0,6);
     const dn = [...base].sort((a,b)=>a[tf]-b[tf]).filter(i=>i[tf]<0).slice(0,6);
-    const mom = items.filter(i=>i.sig.some(s=>s[0]==="mom") && (!st.grp || i.grp===st.grp)).sort((a,b)=>(b.c7||0)-(a.c7||0)).slice(0,6);
+    const mom = items.filter(i=>i.sig.some(s=>s[0]==="mom") && (i.div||0) >= MIN_CARD && (!st.grp || i.grp===st.grp)).sort((a,b)=>(b.c7||0)-(a.c7||0)).slice(0,6);
     $("#topUp").innerHTML = up.map(li).join("") || none;
     $("#topDown").innerHTML = dn.map(li).join("") || none;
     $("#topMom").innerHTML = mom.map(it=>`<li data-id="${esc(it.id)}"><span class="n">${esc(it.name)}</span><span><span class="flat">${price(it)}</span> &nbsp;<b class="up">${fmtPct(it.c7)}</b></span></li>`).join("") || '<li class="flat">Aktuell keine klaren Signale</li>';
