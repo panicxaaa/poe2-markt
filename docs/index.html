@@ -85,6 +85,7 @@ svg.spark{display:block}
 .nav a{color:var(--text);text-decoration:none;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:13px}
 .nav a:hover{border-color:var(--gold)}
 .refresh,.f-btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+.f-guide{background:#1f2c3d;border:1px solid #2f4054;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.5}
 .refresh,.f-main{background:var(--gold);color:#1a1208;font-weight:700;border-color:var(--gold)}
 .f-btn:hover,.refresh:hover{filter:brightness(1.12)}
 .f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;margin-bottom:10px}
@@ -120,8 +121,27 @@ svg.spark{display:block}
 .tabbar a.tb-refresh .ic{display:inline-block;transition:transform .5s}
 .tabbar a.tb-refresh.spin .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tabbar a.tb-lang{font-size:14px;color:#c9b38a;font-family:inherit}
-.tabbar a.tb-lang b{color:#fbe9b8}
+.tb-lang{display:inline-flex;gap:8px;align-items:center;padding:0 6px}
+.tabbar .tb-lang a.fl{padding:3px;line-height:0;border:1px solid transparent;border-radius:3px;opacity:.45;filter:grayscale(.6);transition:opacity .15s,filter .15s}
+.tabbar .tb-lang a.fl:hover{opacity:.85;filter:none}
+.tabbar .tb-lang a.fl.on{opacity:1;filter:none;border-color:#c9a25a;box-shadow:0 0 6px rgba(240,197,122,.5)}
+.tabbar .tb-lang a.fl::before,.tabbar .tb-lang a.fl::after{display:none}
+.tb-lang svg{display:block;border-radius:2px;box-shadow:0 1px 3px #000}
+#meta{background:var(--panel);border:1px solid #4a3a22;border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.m-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.m-card h3{margin-bottom:6px}
+.m-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:13px}
+.m-row:first-of-type{border-top:0}
+.m-n{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-bar{flex:1;height:7px;background:#2a2520;border-radius:4px;overflow:hidden}
+.m-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a3a,#f0c57a)}
+.m-v{flex:0 0 52px;text-align:right}
+.m-act{flex:0 0 auto;display:flex;gap:10px;font-size:12px}
+.m-rares .m-n{flex-basis:28%}
+.m-hint{background:#1f3a27;border:1px solid #2f5a3a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px}
+.m-table td .nm{display:flex;align-items:center;gap:8px;white-space:normal}
+.m-table td img{width:26px;height:26px;object-fit:contain}
+.m-table th{position:static}
 header h1{display:none}
 @media (max-width:760px){.tb-inner{grid-template-columns:1fr}.tabbar a.tb-crest{order:-1;margin:0}.tabbar a{font-size:15px}.tb-side{justify-content:center}}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
@@ -134,13 +154,14 @@ header h1{display:none}
   <div class="tb-inner">
     <div class="tb-side">
       <a href="#markt" data-tab="markt">Markt</a>
+      <a href="#meta" data-tab="meta">Meta</a>
       <a href="#empfehlungen" data-tab="empfehlungen">Empfehlungen</a>
     </div>
     <a class="tb-crest" href="#markt" data-tab="markt"><span class="tb-small">Path of Exile 2</span><span class="tb-title">Marktanalyse</span></a>
     <div class="tb-side">
       <a href="#finder" data-tab="finder">Item-Finder</a>
       <a href="#" class="tb-refresh" id="refreshBtn" onclick="this.classList.add('spin');location.replace(location.pathname+'?r='+Date.now()+location.hash);return false"><span class="ic">&#x21bb;</span> Aktualisieren</a>
-      <a href="#" class="tb-lang" id="langBtn" onclick="setLang(LANG==='en'?'de':'en');return false">🌐 DE | EN</a>
+      <span class="tb-lang" id="langBtn"><a href="#" class="fl" data-l="de" title="Deutsch" onclick="setLang('de');return false"><svg viewBox="0 0 5 3" width="26" height="16"><rect width="5" height="1" y="0" fill="#000"/><rect width="5" height="1" y="1" fill="#D00"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg></a><a href="#" class="fl" data-l="en" title="English" onclick="setLang('en');return false"><svg viewBox="0 0 60 30" width="26" height="16"><clipPath id="ukc"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg></a></span>
     </div>
   </div>
 </nav>
@@ -166,7 +187,10 @@ header h1{display:none}
 
   <div class="tab-pane" data-pane="finder"><section id="finder"></section></div>
 
+  <div class="tab-pane" data-pane="meta"><section id="meta"></section></div>
+
   <div class="tab-pane" data-pane="markt">
+  <div class="m-hint" id="rareHint" style="background:#1f2c3d;border-color:#2f4054">🛡️ <span>Normale (seltene) Bögen, Rüstungen usw. haben keine festen Marktpreise, weil jedes Rare andere Werte hat. Welche Rares in der Meta getragen werden und was sie kosten, findest du im Reiter</span> <a href="#meta" onclick="location.hash='meta';return false"><b>Meta</b></a>.</div>
   <section class="cards" id="markt">
     <div class="card"><h3>📈 Steigt am stärksten <span id="lblUp"></span></h3><ol id="topUp"></ol></div>
     <div class="card"><h3>📉 Fällt am stärksten <span id="lblDown"></span></h3><ol id="topDown"></ol></div>
@@ -176,7 +200,7 @@ header h1{display:none}
   <div class="filters">
     <input type="search" id="q" placeholder="Suchen … (z. B. divine, idol, hinekora)">
     <div class="seg" id="segGrp">
-      <button data-v="">Alles</button><button data-v="Börse" class="on">Börse</button><button data-v="Uniques">Uniques</button>
+      <button data-v="" class="on">Alles</button><button data-v="Börse">Börse</button><button data-v="Uniques">Uniques</button>
     </div>
     <select id="cat"><option value="">Alle Kategorien</option></select>
     <select id="trend">
@@ -223,7 +247,7 @@ header h1{display:none}
   </div>
 </div>
 
-<script>document.write('<script src="data.js?v='+Date.now()+'"><\/script><script src="empfehlungen.js?v='+Date.now()+'"><\/script><script src="finder.js?v='+Date.now()+'"><\/script>');</script>
+<script>document.write('<script src="data.js?v='+Date.now()+'"><\/script><script src="empfehlungen.js?v='+Date.now()+'"><\/script><script src="finder.js?v='+Date.now()+'"><\/script><script src="meta.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 (function(){
   if(window.i18nStatic) i18nStatic();
@@ -237,7 +261,7 @@ header h1{display:none}
     set(k,v){ try{ localStorage.setItem("poe2markt:"+k, JSON.stringify(v)); }catch(e){} }
   };
   const watch = new Set(store.get("watch", []));
-  const st = Object.assign({q:"", grp:"Börse", cat:"", trend:"", tf:"c7", minDiv:"", liquid:true, onlyWatch:false, cur:"auto", sort:"liq", dir:-1}, store.get("state2", {}));
+  const st = Object.assign({q:"", grp:"", cat:"", trend:"", tf:"c7", minDiv:"", liquid:true, onlyWatch:false, cur:"auto", sort:"liq", dir:-1}, store.get("state3", {}));
   let limit = 100;
 
   const EPD = D.exPerDiv;
@@ -324,7 +348,7 @@ header h1{display:none}
   }
 
   function render(){
-    store.set("state2", st);
+    store.set("state3", st);
     const list = filtered();
     const k = st.sort, dir = st.dir;
     list.sort((a,b)=>{
