@@ -161,8 +161,11 @@ def auto_signals(items, epd):
     def pct(v):
         return f"{v:+.0f} %".replace("-", "−")
 
-    def entry(it, warum, von, bis):
-        return {"id": it["id"], "name": it["name"], "cat": it["cat"],
+    def pct_en(v):
+        return f"{v:+.0f}%"
+
+    def entry(it, warum, von, bis, warum_en=""):
+        return {"id": it["id"], "name": it["name"], "cat": it["cat"], "warum_en": warum_en,
                 "div": it.get("div"), "ex": it.get("ex") or ((it.get("div") or 0) * (epd or 0)) or None,
                 "c7": it.get("c7"), "c24": it.get("c24"), "warum": warum,
                 "prognose": {"von": int(round(von)), "bis": int(round(bis)), "zeitraum": "3–7 Tage"}}
@@ -190,7 +193,8 @@ def auto_signals(items, epd):
     for it in sorted([i for i in pool if 20 <= i["c7"] <= 150 and (i.get("c24") is None or i["c24"] > 0)], key=score, reverse=True):
         c24 = it.get("c24")
         warum = f"Steigt stetig ({pct(it['c7'])} in 7 Tagen" + (f", {pct(c24)} in 24 Std" if c24 is not None else "") + ") bei viel Handel, noch nicht überhitzt."
-        kaufen.append(entry(it, warum, 3, min(40, max(10, it["c7"] / 4))))
+        warum_en = f"Rising steadily ({pct_en(it['c7'])} in 7 days" + (f", {pct_en(c24)} in 24 h" if c24 is not None else "") + ") with strong volume, not overheated yet."
+        kaufen.append(entry(it, warum, 3, min(40, max(10, it["c7"] / 4)), warum_en))
         if len(kaufen) >= 4:
             break
 
@@ -198,19 +202,22 @@ def auto_signals(items, epd):
     for it in sorted([i for i in pool if i["div"] < 1 and 15 <= i["c7"] <= 200 and (i.get("c24") is None or i["c24"] >= 0)], key=score, reverse=True):
         if any(k["id"] == it["id"] for k in kaufen):
             continue
-        budget.append(entry(it, f"Günstig (unter 1 Div) und im Aufwärtstrend ({pct(it['c7'])} in 7 Tagen) bei solidem Handelsvolumen.", 0, min(35, max(10, it["c7"] / 4))))
+        budget.append(entry(it, f"Günstig (unter 1 Div) und im Aufwärtstrend ({pct(it['c7'])} in 7 Tagen) bei solidem Handelsvolumen.", 0, min(35, max(10, it["c7"] / 4)),
+                             f"Cheap (under 1 Div) and trending up ({pct_en(it['c7'])} in 7 days) with solid volume."))
         if len(budget) >= 4:
             break
 
     rebound = []
     for it in sorted([i for i in pool if i["c7"] <= -40 and (i.get("c24") or 0) >= 3], key=lambda i: i.get("c24") or 0, reverse=True):
-        rebound.append(entry(it, f"Nach {pct(it['c7'])} in 7 Tagen zieht der Preis wieder an ({pct(it['c24'])} in 24 Std). Mögliche Erholung, spekulativ.", -10, 30))
+        rebound.append(entry(it, f"Nach {pct(it['c7'])} in 7 Tagen zieht der Preis wieder an ({pct(it['c24'])} in 24 Std). Mögliche Erholung, spekulativ.", -10, 30,
+                             f"After {pct_en(it['c7'])} in 7 days the price is picking up again ({pct_en(it['c24'])} in 24 h). Possible recovery, speculative."))
         if len(rebound) >= 4:
             break
 
     verkaufen = []
     for it in sorted([i for i in pool if i["c7"] >= 300], key=lambda i: i["c7"], reverse=True):
-        verkaufen.append(entry(it, f"Stark überhitzt ({pct(it['c7'])} in 7 Tagen). Solche Spitzen fallen oft wieder, wer eins hat: Gewinn mitnehmen.", -50, -15))
+        verkaufen.append(entry(it, f"Stark überhitzt ({pct(it['c7'])} in 7 Tagen). Solche Spitzen fallen oft wieder, wer eins hat: Gewinn mitnehmen.", -50, -15,
+                               f"Heavily overheated ({pct_en(it['c7'])} in 7 days). Spikes like this often fall back – if you own one, take profits."))
         if len(verkaufen) >= 4:
             break
 
