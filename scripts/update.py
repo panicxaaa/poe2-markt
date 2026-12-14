@@ -151,6 +151,60 @@ class Converter:
         return None
 
 
+def auto_signals(items, epd):
+    """Regelbasierte Kauf-/Verkaufssignale, jede Stunde neu berechnet."""
+    def liquid(it):
+        if it["grp"] == "Uniques":
+            return (it.get("listings") or 0) >= 20
+        return (it.get("vol") or 0) >= 20
+
+    def pct(v):
+        return f"{v:+.0f} %".replace("-", "−")
+
+    def entry(it, warum, von, bis):
+        return {"id": it["id"], "name": it["name"], "cat": it["cat"],
+                "div": it.get("div"), "ex": it.get("ex") or ((it.get("div") or 0) * (epd or 0)) or None,
+                "c7": it.get("c7"), "c24": it.get("c24"), "warum": warum,
+                "prognose": {"von": int(round(von)), "bis": int(round(bis)), "zeitraum": "3–7 Tage"}}
+
+    skip = {"x:divine", "x:exalted", "x:chaos"}
+    pool = [it for it in items if it["id"] not in skip and it.get("div") and it.get("c7") is not None and liquid(it)]
+
+    def score(it):
+        size = (it.get("vol") or it.get("listings") or 1)
+        return it["c7"] * (1 + min(size, 5000) ** 0.3)
+
+    kaufen = []
+    for it in sorted([i for i in pool if 20 <= i["c7"] <= 150 and (i.get("c24") is None or i["c24"] > 0)], key=score, reverse=True):
+        c24 = it.get("c24")
+        warum = f"Steigt stetig ({pct(it['c7'])} in 7 Tagen" + (f", {pct(c24)} in 24 Std" if c24 is not None else "") + ") bei viel Handel, noch nicht überhitzt."
+        kaufen.append(entry(it, warum, 3, min(40, max(10, it["c7"] / 4))))
+        if len(kaufen) >= 4:
+            break
+
+    budget = []
+    for it in sorted([i for i in pool if i["div"] < 1 and 15 <= i["c7"] <= 200 and (i.get("c24") is None or i["c24"] >= 0)], key=score, reverse=True):
+        if any(k["id"] == it["id"] for k in kaufen):
+            continue
+        budget.append(entry(it, f"Günstig (unter 1 Div) und im Aufwärtstrend ({pct(it['c7'])} in 7 Tagen) bei solidem Handelsvolumen.", 0, min(35, max(10, it["c7"] / 4))))
+        if len(budget) >= 4:
+            break
+
+    rebound = []
+    for it in sorted([i for i in pool if i["c7"] <= -40 and (i.get("c24") or 0) >= 3], key=lambda i: i.get("c24") or 0, reverse=True):
+        rebound.append(entry(it, f"Nach {pct(it['c7'])} in 7 Tagen zieht der Preis wieder an ({pct(it['c24'])} in 24 Std). Mögliche Erholung, spekulativ.", -10, 30))
+        if len(rebound) >= 4:
+            break
+
+    verkaufen = []
+    for it in sorted([i for i in pool if i["c7"] >= 300], key=lambda i: i["c7"], reverse=True):
+        verkaufen.append(entry(it, f"Stark überhitzt ({pct(it['c7'])} in 7 Tagen). Solche Spitzen fallen oft wieder, wer eins hat: Gewinn mitnehmen.", -50, -15))
+        if len(verkaufen) >= 4:
+            break
+
+    return {"kaufen": kaufen, "budget": budget, "rebound": rebound, "verkaufen": verkaufen}
+
+
 def main():
     league_id, league_name = pick_league()
     print(f"Liga: {league_name} ({league_id})")
@@ -272,8 +326,11 @@ def main():
         if it.get("c7") is not None:
             it["c7"] = round(it["c7"], 1)
 
+    out_auto = auto_signals(items, epd)
+
     out = {
         "league": league_name,
+        "auto": out_auto,
         "updated": datetime.fromtimestamp(now, timezone.utc).isoformat(),
         "exPerDiv": round(epd, 2) if epd else None,
         "rateHistory": hist["rate"],
